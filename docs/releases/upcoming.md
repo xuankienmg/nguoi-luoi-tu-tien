@@ -28,6 +28,12 @@
 ### 🏆 Lôi đài
 - **Khiêu chiến** trả kết quả nhanh hơn rõ rệt (bớt hơn một nửa lượt gọi máy chủ mỗi trận).
 
+### 🎰 Vòng quay
+- Thêm nút **Quay ×50**: quay 50 lượt một lần (cần 50 vé, 50 lượt quay trong ngày và 50 ô trống trong Hành trang). Áp dụng cho cả vòng trang bị và vòng Linh Thú.
+
+### 🌀 Thái Hư Bí Cảnh
+- Thưởng cuối ải **không còn rơi đan tiến giai**, đổi thành **Vé quay**: cứ 3 tầng đã qua được 1 vé (số lượng như đan trước đây).
+
 ### 🛠️ Sửa lỗi
 - Sửa lỗi **logo màn hình tải** không hiện hoặc chỉ hiện một mẩu khi mạng chậm.
 - Hình nhân vật **Luyện Khí (nam)** trong Hành trang không còn bị lùn, móp hay giật: dùng dáng đứng cầm kiếm giống ngoài màn đánh, tóc và tà áo lay gió mượt, có chớp mắt.
