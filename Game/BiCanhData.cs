@@ -239,8 +239,8 @@ public static class BiCanhData
         var bosses = BossFloors.Count(f => f <= cleared);
         r["linh_thach"] = (int)Math.Min(int.MaxValue, StoneUnit(realm) * (cleared * (cleared + 1) / 2) * StoneRewardMult);
         r[ForgeData.Iron] = IronPerFloor * cleared + IronPerBoss * bosses;
-        var pills = cleared / 3;
-        if (pills > 0) r[GameData.PillChain[Math.Clamp(realm, 0, GameData.PillChain.Length - 1)]] = pills;
+        var tickets = cleared / 3;   // cân bằng 12/2026: bỏ đan tiến giai, đổi sang Vé quay (cùng số lượng)
+        if (tickets > 0) r[GameData.SpinTicket] = tickets;
         var gems = (realm < 3 ? GemData.SoStones : GemData.SoStones.Concat(GemData.CaoStones)).OrderBy(x => x).ToArray();
         for (var i = 0; i < bosses; i++) { var g = gems[stoneRng.Next(gems.Length)]; r[g] = r.GetValueOrDefault(g) + 1; }
         if (cleared >= MaxFloor) r["ruong_hiem"] = 1;

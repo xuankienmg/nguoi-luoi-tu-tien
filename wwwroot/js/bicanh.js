@@ -91,7 +91,7 @@
       <p>Hư không vỡ thành 15 tầng, mỗi tầng 2–3 cửa: <b>⚔️ quái</b>, <b>💀 tinh anh</b>, <b>🔮 kỳ ngộ</b>, <b>🏮 thương nhân</b>, <b>🧘 linh tuyền</b>. Boss trấn giữ tầng 5, 10, 15.</p>
       <ul><li>Trận tự đánh; <b>máu giữ qua các tầng</b>, không tự hồi.</li>
         <li>Hạ tinh anh / Boss được chọn <b>cổ vật</b>; gom đủ bộ để kích hoạt combo.</li>
-        <li>Chết hoặc rút lui vẫn giữ thưởng các tầng đã qua: linh thạch, Tinh Thiết, đan, tinh thạch; qua tầng 15 có Rương hiếm.</li></ul>
+        <li>Chết hoặc rút lui vẫn giữ thưởng các tầng đã qua: linh thạch, Tinh Thiết, vé quay, tinh thạch; qua tầng 15 có Rương hiếm.</li></ul>
       <p class="bc-note">${bc.unlimited ? `Admin: không giới hạn lượt · Tầng sâu nhất ${bc.best}` : `Lượt hôm nay ${bc.used}/${bc.limit} · Tầng sâu nhất ${bc.best}`}</p>
       <button class="bc-btn gold" data-enter ${left <= 0 ? 'disabled' : ''}>${left <= 0 ? 'Hết lượt hôm nay' : 'Tiến vào'}</button>
     </div>`;
