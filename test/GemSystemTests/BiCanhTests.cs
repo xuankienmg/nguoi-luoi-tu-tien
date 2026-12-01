@@ -171,7 +171,8 @@ public class BiCanhTests
         Assert.Equal(3, r15.Where(kv => GemData.SoStones.Contains(kv.Key)).Sum(kv => kv.Value));
         Assert.Equal(1, r15["ruong_hiem"]);
         Assert.False(r5.ContainsKey("ruong_hiem"));
-        Assert.Equal(5, r15[GameData.PillChain[2]]);
+        Assert.Equal(5, r15[GameData.SpinTicket]);
+        Assert.False(r15.ContainsKey(GameData.PillChain[2]));
     }
 
     [Fact]
