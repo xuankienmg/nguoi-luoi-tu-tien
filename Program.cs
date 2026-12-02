@@ -196,7 +196,7 @@ public static class Program
         });
 
         app.UseDefaultFiles();
-        app.UseStaticFiles();
+        app.UseStaticFiles(StaticCache.Options());   // js/css/html luôn hỏi lại: cập nhật xong không chạy lẫn file cũ
         MapApi(app);
         return app;
     }

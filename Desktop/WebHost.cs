@@ -22,10 +22,28 @@ internal static class WebHost
     public static Task<CoreWebView2Environment> Environment =>
         _env ??= CoreWebView2Environment.CreateAsync(null, Path.Combine(AppPaths.DataDir, "WebView2"));
 
+    private static Task? _cacheCheck;
+    /// <summary>Đổi phiên bản game thì xóa cache đĩa của WebView2 (giữ localStorage, cookie, phiên đăng nhập) một lần,
+    /// để trang không chạy lẫn js/css bản cũ còn trong cache (tab Động Phủ trống sau bản 0.16.0).</summary>
+    private static Task ClearStaleCacheAsync(CoreWebView2 core) => _cacheCheck ??= ClearIfNewVersion(core);   // gọi trên luồng UI (API WebView2)
+    private static async Task ClearIfNewVersion(CoreWebView2 core)
+    {
+        var mark = Path.Combine(AppPaths.DataDir, "webview-cache-version");
+        var seen = File.Exists(mark) ? File.ReadAllText(mark).Trim() : "";
+        if (seen == VanDao.Game.AppVersion.Current) return;
+        try
+        {
+            await core.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.DiskCache);
+            File.WriteAllText(mark, VanDao.Game.AppVersion.Current);
+        }
+        catch (Exception e) { Debug.WriteLine($"Không xóa được cache WebView2: {e.Message}"); }
+    }
+
     /// <summary>Khởi tạo WebView2, nhận tin nhắn {type: ...} từ trang và mở link ngoài bằng trình duyệt.</summary>
     public static async Task InitAsync(WebView2 web, Action<string, JsonElement> onMessage, string? trustedUrl = null)
     {
         await web.EnsureCoreWebView2Async(await Environment);
+        await ClearStaleCacheAsync(web.CoreWebView2);   // trước khi nạp trang
         var s = web.CoreWebView2.Settings;
         s.IsStatusBarEnabled = false;
         s.IsZoomControlEnabled = false;
