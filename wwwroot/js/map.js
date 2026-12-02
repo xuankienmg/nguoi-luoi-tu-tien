@@ -223,8 +223,7 @@ function mapFrontier(m = S.map){
   return {top, knocked: !!loss && Date.parse(loss.at) > mapPickAt};
 }
 function mapTravel(path){
-  if (busy) return;
-  void act(path);
+  void act(path);                         // đang bận thì xếp hàng; bấm ải khác liên tiếp chỉ giữ ải bấm sau cùng
   backToMain();
 }
 function initMap(){

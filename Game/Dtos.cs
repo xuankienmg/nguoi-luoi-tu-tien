@@ -135,7 +135,7 @@ public record StateDto(
     DailyQuestDto? DailyQuest = null,   // nhiệm vụ ngày/tuần Hoạt Lực (null: chưa mở khóa)
     SwarmDto? Swarm = null,   // Yêu Triều: số lượt vào hôm nay
     ForgeDto? Forge = null,   // Lò Rèn: cấp, tỉ lệ, chi phí từng ô + nhật ký
-    BiCanhDto? BiCanh = null, List<PermanentPillDto>? PermanentPills = null);   // Thái Hư Bí Cảnh: lượt hôm nay + lượt đang chơi
+    BiCanhDto? BiCanh = null, List<PermanentPillDto>? PermanentPills = null, DongPhuDto? DongPhu = null);   // Thái Hư Bí Cảnh: lượt hôm nay + lượt đang chơi
 
 /// <summary>Quà đăng nhập: Today = ô hôm nay (0..6; đã nhận thì là ô vừa nhận), ResetAt = 00:00 giờ VN kế tiếp.</summary>
 public record DailyLoginDto(bool Online, int Today, bool ClaimedToday, long ResetAt, List<List<ItemQtyDto>> Days, string? Blocked);
@@ -311,6 +311,11 @@ public record ForgeDto(List<ForgeSlotDto> Slots, bool CanUndo, List<ForgeLogDto>
 public record ForgeShelfDto(string Id, bool Bought, bool Owned);
 
 /// <summary>Thái Hư Bí Cảnh: lượt đã vào hôm nay, tầng sâu nhất, lượt đang chơi / vừa kết thúc.</summary>
+/// <summary>Động Phủ: Linh Khoáng (Stored tính tới Now, client tự cộng Rate theo giờ) + luống Dược Viên + giống trồng được.</summary>
+public record DongPhuDto(int MineLevel, int MineLevelCap, int MineMaxLevel, long Rate, long NextRate, long Stored, long Cap, long UpgradeCost, long Now,
+    List<DongPhuPlotDto> Plots, List<DongPhuSeedDto> Seeds);
+public record DongPhuPlotDto(int Index, string? Item, long PlantedAt, long ReadyAt);
+public record DongPhuSeedDto(string Item, long Cost, int Seconds, int Qty);
 public record BiCanhDto(int Used, int Limit, int Best, BiCanhRunDto? Run, bool Unlimited = false);   // Unlimited: admin không giới hạn lượt vào
 public record BiCanhRelicDto(string Id, string Name, string Icon, string Text, string Set);
 public record BiCanhSetDto(string Name, int Have, int Need, string Text, bool Active);

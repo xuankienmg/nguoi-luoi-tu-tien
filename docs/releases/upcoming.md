@@ -28,13 +28,22 @@
 ### 🏆 Lôi đài
 - **Khiêu chiến** trả kết quả nhanh hơn rõ rệt (bớt hơn một nửa lượt gọi máy chủ mỗi trận).
 
+### 🏔️ Mới: Động Phủ (Tu luyện → Động Phủ, mở từ Trúc Cơ)
+- **Linh Khoáng**: khai mở rồi tự sinh **linh thạch mỗi giờ**, kể cả khi offline (kho chứa tối đa 12 giờ). Dùng linh thạch **nâng cấp** để tăng sản lượng, tối đa cấp 20; cấp tối đa mở dần theo cảnh giới.
+- **Dược Viên**: 3 luống (thêm luống ở Nguyên Anh và Hợp Thể). Mua giống bằng linh thạch, chờ chín rồi **thu hoạch 3 cây** mỗi luống; linh thảo cao cấp hơn mở theo cảnh giới.
+
 ### 🎰 Vòng quay
 - Thêm nút **Quay ×50**: quay 50 lượt một lần (cần 50 vé, 50 lượt quay trong ngày và 50 ô trống trong Hành trang). Áp dụng cho cả vòng trang bị và vòng Linh Thú.
+- **Đổi vé "Tối đa"** giờ chỉ đổi vừa đủ **lượt quay còn lại trong ngày** (trừ vé đang có), không lỡ tay đổi hết linh thạch.
+- Ba nút **Đổi 1 / Đổi 10 / Tối đa** giờ rộng bằng nhau.
 
 ### 🌀 Thái Hư Bí Cảnh
 - Thưởng cuối ải **không còn rơi đan tiến giai**, đổi thành **Vé quay**: cứ 3 tầng đã qua được 1 vé (số lượng như đan trước đây).
 
 ### 🛠️ Sửa lỗi
+- **Bấm liên tiếp không còn bị bỏ qua**: mặc / tháo / dùng đồ, mở rương, đổi ải liên tục khi lệnh trước chưa xong thì được **xếp hàng** và chạy lần lượt; lỡ bấm trùng khi đang chờ thì chỉ tính một lần; bấm nhiều ải liền nhau thì chỉ đi tới **ải bấm sau cùng**.
+- **Không còn bấm hụt** khi game tự cập nhật hành trang đúng lúc đạo hữu đang nhấn chuột.
+- **Phản hồi nhanh hơn khi chơi online**: thao tác không còn phải chờ sau lượt tải kênh chat.
 - Sửa lỗi **logo màn hình tải** không hiện hoặc chỉ hiện một mẩu khi mạng chậm.
 - Hình nhân vật **Luyện Khí (nam)** trong Hành trang không còn bị lùn, móp hay giật: dùng dáng đứng cầm kiếm giống ngoài màn đánh, tóc và tà áo lay gió mượt, có chớp mắt.
 - Nhân vật trong **Hành trang** (mọi trang phục) chuyển động đều, hết khựng giật; khi cửa sổ thấp, nhân vật không còn tụt dần xuống khỏi khung.

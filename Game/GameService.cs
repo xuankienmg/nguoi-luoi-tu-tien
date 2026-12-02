@@ -264,7 +264,7 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
                 Math.Max(0, (long)(p.DebuffUntil - DateTime.UtcNow).TotalMilliseconds), BreakPreview(p)),
             logs.Take(LogShow).ToList(), Player.AdminEnabled ? p.Admin : "", Player.AdminEnabled ? ChestOdds(p) : [],   // tỉ lệ rương chỉ hiện ở admin mode: bản phát hành khỏi tính + gửi ~11 KB mỗi lần đồng bộ
             p.PillBonus, CurrentSkin(p), p.SpinHistory, EquipmentEffects.Calculate(p), StatSources(p), CombatLimits(p), PetStateFor(p), SpinDailyFor(p), SpinDailyFor(p, pet: true), CultivationManuals.Unlocked(p), CultivationManuals.Active(p),
-            UnlockedSkins(p).ToArray(), CurrentGender(p), EventStateFor(p), CultivationManuals.ProgressAll(p), GemData.BuildState(p), StarterChoiceFor(p), Alchemy.State(p), SupportPills.State(p, DateTime.UtcNow), KyDuyenStateFor(p), p.Speed2, p.Speed2On, BoNguyenState(p), DailyLoginStateFor(p), NewbieQuestStateFor(p), DailyQuestStateFor(p), SwarmStateFor(p), ForgeStateFor(p), BiCanhStateFor(p), PermanentPillData.State(p));
+            UnlockedSkins(p).ToArray(), CurrentGender(p), EventStateFor(p), CultivationManuals.ProgressAll(p), GemData.BuildState(p), StarterChoiceFor(p), Alchemy.State(p), SupportPills.State(p, DateTime.UtcNow), KyDuyenStateFor(p), p.Speed2, p.Speed2On, BoNguyenState(p), DailyLoginStateFor(p), NewbieQuestStateFor(p), DailyQuestStateFor(p), SwarmStateFor(p), ForgeStateFor(p), BiCanhStateFor(p), PermanentPillData.State(p), DongPhuStateFor(p));
     }
 
     /// <summary>Tỉ lệ phần thưởng khi mở từng loại rương, tính đúng như OpenOne (dùng cho chế độ admin).</summary>
@@ -930,7 +930,7 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
                 p.AlchemyExp = 0; p.RefineRecipe = -1; p.RefineLeft = 0; p.RefineCatalyst = false;
                 p.RefineStartAt = p.RefineEndAt = now; p.LastRefine = ""; p.LastRefineAt = DateTime.MinValue;
                 p.BodyHp = 0; p.BodyDef = 0;
-                p.GemVault = ""; p.GemSlots = ""; p.ForgeLevels = ""; p.ForgeState = "";
+                p.GemVault = ""; p.GemSlots = ""; p.ForgeLevels = ""; p.ForgeState = ""; p.DongPhuState = "";
                 p.KyDuyenKey = ""; p.ThienThu = ""; p.DaoTam = 0;
                 p.LastTickAt = now;
                 foreach (var e in p.Equipment.ToList()) { p.Equipment.Remove(e); db.Equipment.Remove(e); }
@@ -1474,13 +1474,18 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
         return Log(p, $"Nhập code donate {c}: +{amount:N0} Cực Phẩm Linh Thạch. Cảm ơn đạo hữu đã ủng hộ!", "gold");
     }
 
-    /// <summary>Đổi linh thạch lấy vé quay (n = số vé, 0 = đổi tối đa).</summary>
-    public (string msg, string kind) BuySpinTicket(Player p, int n, bool pet = false)
+    /// <summary>Đổi linh thạch lấy vé quay (n = số vé, 0 = đổi tối đa: không vượt số lượt quay còn lại hôm nay trừ vé đang có).</summary>
+    public (string msg, string kind) BuySpinTicket(Player p, int n, bool pet = false, DateTimeOffset? now = null)
     {
         var price = pet ? GameData.PetSpinTicketPrice : GameData.SpinTicketPrice;
         var ticket = pet ? GameData.PetSpinTicket : GameData.SpinTicket;
         var max = p.CountInt("linh_thach") / price;
-        if (n <= 0) n = max;
+        if (n <= 0)
+        {
+            var need = SpinDailyFor(p, now, pet).Remaining - p.CountInt(ticket);
+            if (need <= 0) throw new GameException("Số vé đang có đã đủ cho lượt quay còn lại hôm nay.");
+            n = Math.Min(max, need);
+        }
         if (max <= 0 || n > max) throw new GameException($"Cần {(long)price * Math.Max(1, n):N0} linh thạch để đổi {Math.Max(1, n)} vé quay.");
         if (p.Count(ticket) == 0 && BagUsed(p) >= BagCap(p)) throw new GameException("Hành trang đầy, không nhận được vé quay.");
         p.Add("linh_thach", -n * price);

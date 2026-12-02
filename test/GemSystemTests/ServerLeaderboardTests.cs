@@ -84,6 +84,26 @@ public class ServerLeaderboardTests : IDisposable
     }
 
     [Fact]
+    public async Task KnownRowIsUpdatedWithoutReadingAndKeepsFlag()
+    {
+        var cached = new ServerLeaderboard(db, new ServerLeaderboardCache());
+        var p = await AddPlayer("Lâm Phong");
+        await cached.StageAsync(p);
+        await db.SaveChangesAsync();
+        await db.LeaderboardEntries.ExecuteUpdateAsync(s => s.SetProperty(e => e.Flagged, true));   // admin gắn cờ ở request khác
+        db.ChangeTracker.Clear();                                                                   // request mới: chưa đọc dòng nào
+
+        p.Name = "Lâm Phong Vũ";
+        await cached.StageAsync(p);
+        Assert.Equal(EntityState.Modified, db.ChangeTracker.Entries<LeaderboardEntry>().Single().State);
+        await db.SaveChangesAsync();
+        var row = Assert.Single(db.LeaderboardEntries.AsNoTracking());
+        Assert.Equal("Lâm Phong Vũ", row.Name);
+        Assert.Equal(GameService.Power(p), row.Power);
+        Assert.True(row.Flagged);
+    }
+
+    [Fact]
     public async Task RowShowsCurrentSkinAndFollowsSkinChanges()
     {
         var p = await AddPlayer("Vân Y");

@@ -195,6 +195,8 @@ public class Player
     public string ForgeState { get; set; } = "";
     /// <summary>Thái Hư Bí Cảnh: JSON BiCanhData.Save (ngày, lượt đã vào, tầng sâu nhất, lượt đang chơi).</summary>
     public string BiCanhState { get; set; } = "";
+    /// <summary>Động Phủ: JSON DongPhuData.Save (cấp Linh Khoáng, kho khoáng, luống Dược Viên).</summary>
+    public string DongPhuState { get; set; } = "";
     public List<Pet> Pets { get; set; } = new();
     public List<InventoryItem> Inventory { get; set; } = new();
     public List<LogEntry> Logs { get; set; } = new();

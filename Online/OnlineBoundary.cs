@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -9,6 +10,19 @@ namespace VanDao.Online;
 /// <summary>Authentication, ownership and one atomic, idempotent state transition per request.</summary>
 public sealed class OnlineBoundary(RequestDelegate next, SupabaseIdentity identity, ILogger<OnlineBoundary> logger)
 {
+    /// <summary>Giới hạn lệnh/giây mỗi tài khoản (đếm cùng lệnh idempotency, RecentRequestsAsync).</summary>
+    public const int MaxPerSecond = 10;
+
+    /// <summary>GET chỉ đọc mà client hỏi liên tục (chat Thế giới / Tông Môn): không lấy khóa tài khoản,
+    /// để lệnh của người chơi không phải xếp hàng sau các lượt hỏi này.</summary>
+    public static bool LockFree(string method, string path)
+    {
+        if (!HttpMethods.IsGet(method)) return false;
+        var s = path.TrimEnd('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return s.Length >= 4 && s[0] == "api" && s[1] == "players" && Guid.TryParse(s[2], out _)
+            && (s.Length == 4 && s[3] == "chat" || s.Length == 5 && s[3] == "sect" && s[4] == "chat");
+    }
+
     public async Task InvokeAsync(HttpContext ctx, GameDbContext db, OnlineOptions options)
     {
         var env = ctx.Request.Path.Equals("/api/env", StringComparison.OrdinalIgnoreCase);
@@ -78,7 +92,10 @@ public sealed class OnlineBoundary(RequestDelegate next, SupabaseIdentity identi
             // Có id nhân vật trong đường dẫn: kiểm tra nhân vật thuộc tài khoản trong cùng lệnh (bớt một lượt đi về DB).
             var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
             Guid? playerId = segments.Length >= 3 && Guid.TryParse(segments[2], out var id) ? id : null;
-            var owns = await LockAsync(db, owner.Value, playerId, ctx.RequestAborted);
+            // GET chat hỏi liên tục: không lấy khóa tài khoản, chỉ kiểm tra nhân vật thuộc tài khoản.
+            var owns = LockFree(ctx.Request.Method, path)
+                ? playerId is not { } pid || await db.Players.AnyAsync(p => p.Id == pid, ctx.RequestAborted)
+                : await LockAsync(db, owner.Value, playerId, ctx.RequestAborted);
             clock.Mark("lock");   // gồm mở kết nối + BEGIN + chờ request khác cùng tài khoản (+ kiểm tra nhân vật)
             if (mutation) {
                 // idempotency + giới hạn tốc độ trong một lệnh; đọc SAU khi giữ khóa để thấy request trước đã commit
@@ -89,7 +106,7 @@ public sealed class OnlineBoundary(RequestDelegate next, SupabaseIdentity identi
                     ctx.Response.Headers["X-Idempotent-Replay"] = "true";
                     await ctx.Response.WriteAsync(OnlineRequestBody.Unpack(previous.Response), ctx.RequestAborted); return;
                 }
-                if (recent >= 10) {
+                if (recent >= MaxPerSecond) {
                     await Error(ctx, 429, "Thao tác quá nhanh. Hãy chờ một giây."); return;
                 }
             }

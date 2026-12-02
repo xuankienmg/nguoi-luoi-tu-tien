@@ -320,6 +320,11 @@ public static class Program
         api.MapPost("/players/{id:guid}/forge/relic/buy/{relicId}", (Guid id, string relicId, GameService game) => Run(id, game, p => game.ForgeRelicBuy(p, relicId)));
         api.MapPost("/players/{id:guid}/forge/relic/discard/{relicId}", (Guid id, string relicId, GameService game) => Run(id, game, p => game.ForgeRelicDiscard(p, relicId)));
         api.MapPost("/players/{id:guid}/forge/shelf/reroll", (Guid id, GameService game) => Run(id, game, p => game.ForgeShelfReroll(p)));
+        // Động Phủ: Linh Khoáng (nâng cấp / thu) · Dược Viên (gieo luống i loại item / thu hoạch luống i, -1 = mọi luống chín)
+        api.MapPost("/players/{id:guid}/dongphu/mine/upgrade", (Guid id, GameService game) => Run(id, game, p => game.DongPhuMineUpgrade(p)));
+        api.MapPost("/players/{id:guid}/dongphu/mine/collect", (Guid id, GameService game) => Run(id, game, p => game.DongPhuMineCollect(p)));
+        api.MapPost("/players/{id:guid}/dongphu/plant", (Guid id, int? i, string? item, GameService game) => Run(id, game, p => game.DongPhuPlant(p, i ?? -1, item ?? "")));
+        api.MapPost("/players/{id:guid}/dongphu/harvest", (Guid id, int? i, GameService game) => Run(id, game, p => game.DongPhuHarvest(p, i ?? -1)));
         // Thái Hư Bí Cảnh: vào (2 lượt/ngày) · chọn cửa i · chọn cổ vật i (-1 bỏ qua) · kỳ ngộ c · thương nhân i (-1 rời đi) · rút lui · đóng bảng tổng kết
         api.MapPost("/players/{id:guid}/bicanh/enter", (Guid id, GameService game) => Run(id, game, p => game.EnterBiCanh(p)));
         api.MapPost("/players/{id:guid}/bicanh/door", (Guid id, int? i, GameService game) => Run(id, game, p => game.BiCanhDoor(p, i ?? -1)));

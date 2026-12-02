@@ -88,6 +88,7 @@ function renderSpin(){
   const key = `${spinMode}:${spinPoolRealm()}:${spinOff()}`;
   if (key !== spinKey && !spinBusy){ spinKey = key; $('spWheel').innerHTML = spinDisc(); }
   const tk = spinTickets(), st = S.inventory.linh_thach || 0, price = spinPrice(), canBuy = Math.floor(st / price);
+  const dayNeed = Math.max(0, spinRemaining() - tk), maxBuy = Math.min(canBuy, dayNeed);   // "Tối đa" không vượt lượt quay còn lại hôm nay
   const set = ITEM[spinIcon(0)]?.set;
   $('spKick').textContent = spinMode === 'pet' ? 'QUAY LINH THÚ · MỖI VÉ 1 THÚ ĐẢN' : `QUAY TRANG BỊ · ${set ? 'BỘ ' + set.toUpperCase() : S.realmName.toUpperCase()}`;
   const off = spinBusy || busy, remaining = spinRemaining(), dailyLimit = spinDailyLimit();
@@ -101,12 +102,14 @@ function renderSpin(){
     <button class="sp2-go alt" data-sp-go="10" ${off || tk < 10 || remaining < 10 ? 'disabled' : ''} data-tip="Quay 10 lượt một lần&#10;Cần 10 vé, 10 lượt quay trong ngày và 10 ô trống trong hành trang">Quay ×10</button>
     <button class="sp2-go alt" data-sp-go="50" ${off || tk < 50 || remaining < 50 ? 'disabled' : ''} data-tip="Quay 50 lượt một lần&#10;Cần 50 vé, 50 lượt quay trong ngày và 50 ô trống trong hành trang">Quay ×50</button></div>
     <p class="sp2-note" role="status">${tk ? `Còn <b>${fmt(tk)}</b> vé` : '<b class="miss">Chưa có vé</b> · đổi vé ở cột bên phải'} · ${spinMode === 'pet' ? 'Thú Đản vào Hành trang, ấp ở Linh thú' : 'trang bị vào Hành trang'}</p>`;
-  const btn = (n, lab, cls = '') => `<button class="sp2-buy ${cls}" data-sp-buy="${n}" ${off || canBuy < Math.max(1, n) ? 'disabled' : ''}>${lab}</button>`;
+  const btn = (n, lab, cls = '') => `<button class="sp2-buy ${cls}" data-sp-buy="${n}" ${off || (n ? canBuy < n : maxBuy < 1) ? 'disabled' : ''}>${lab}</button>`;
   $('spBuy').innerHTML = `<div class="sp2-tk"><span class="ev-cell lg">${itemImg(cfg.ticket)}</span>
       <span><small>${ITEM[cfg.ticket]?.name || 'Vé'}</small><b class="ev-serif">${fmt(tk)}</b></span>
       <span class="sp2-price"><b>${fmt(price)}</b><br>linh thạch / vé</span></div>
-    <div class="sp2-buys">${btn(1, 'Đổi 1')}${btn(10, 'Đổi 10')}${btn(0, `Tối đa${canBuy > 0 ? ` ×${fmt(canBuy)}` : ''}`, 'max')}</div>
-    <p class="sp2-sub">${canBuy > 0 ? `Đủ linh thạch đổi ${fmt(canBuy)} vé.` : `Cần thêm <b>${fmt(price - st % price)}</b> linh thạch cho vé kế tiếp.`}</p>`;
+    <div class="sp2-buys">${btn(1, 'Đổi 1')}${btn(10, 'Đổi 10')}${btn(0, `Tối đa${maxBuy > 0 ? `<small>×${fmt(maxBuy)}</small>` : ''}`, 'max')}</div>
+    <p class="sp2-sub">${canBuy < 1 ? `Cần thêm <b>${fmt(price - st % price)}</b> linh thạch cho vé kế tiếp.`
+      : dayNeed < 1 ? 'Số vé đang có đã đủ cho lượt quay còn lại hôm nay.'
+      : `Tối đa đổi ${fmt(maxBuy)} vé (theo linh thạch và lượt quay còn lại hôm nay).`}</p>`;
   $('spLim').innerHTML = `<div class="sp2-row"><span>Lượt hôm nay</span><b>còn ${fmt(remaining)} / ${fmt(dailyLimit)}</b></div>
     <span class="ev-bar sp2-bar"><i style="width:${remaining / Math.max(1, dailyLimit) * 100}%;background:#5aa575"></i></span>
     <div class="sp2-row"><span>Bảo hiểm</span><b>${pityUsed} / ${pityThreshold}</b></div>

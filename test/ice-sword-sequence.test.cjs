@@ -125,7 +125,7 @@ test('tab becoming visible again re-anchors instead of fast-forwarding hidden ti
 test('switching area/map/difficulty drops the on-screen cast immediately; other actions keep it',async()=>{
  const s=load(),source=fs.readFileSync('wwwroot/js/battle.js','utf8');
  vm.runInContext(source.slice(source.indexOf('// One visual snapshot'),source.indexOf('/** Đợt quái')),s);
- const core=fs.readFileSync('wwwroot/js/core.js','utf8'),i=core.indexOf('async function act(');
+ const core=fs.readFileSync('wwwroot/js/core.js','utf8'),i=core.indexOf('/* act-queue:start */');
  vm.runInContext('let busy=false;'+core.slice(i,core.indexOf('async function channel',i)),s);
  const cast={turn:0,skill:'hu_khong_bang_nguc',dmg:10};
  Object.assign(s,{S:{id:7,realm:5,map:{area:1},battle:{image:'old',hits:1,casts:[cast]},stats:{},exploreCooldownMs:4250,exploreReadyInMs:4250,gold:0},
