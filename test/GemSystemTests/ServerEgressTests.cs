@@ -18,6 +18,18 @@ public class ServerEgressTests : IDisposable
 
     public void Dispose() => db.Dispose();
 
+    /// <summary>Như GameService.ActAsync: dòng bảng xếp hạng đã ghi nhớ bị xóa ngoài luồng → lần lưu đầu (cập nhật thẳng) gặp xung đột,
+    /// quên ảnh chụp đã ghi nhớ rồi làm lại đúng một lần (lần này đọc dòng thật, không có thì thêm mới).</summary>
+    private async Task StageAndSaveWithRetry(ServerLeaderboard board, Player p, bool force = false)
+    {
+        await board.StageAsync(p, force);
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => db.SaveChangesAsync());
+        db.ChangeTracker.Clear();
+        board.ForgetStaged(p.Id);
+        await board.StageAsync(p, force);
+        await db.SaveChangesAsync();
+    }
+
     private async Task<Player> AddPlayer(string name)
     {
         var p = new Player { Name = name };
@@ -41,10 +53,9 @@ public class ServerEgressTests : IDisposable
         await db.SaveChangesAsync();
         Assert.Empty(db.LeaderboardEntries.AsNoTracking());
 
-        // có thay đổi thì vẫn ghi như cũ
+        // có thay đổi thì vẫn ghi (dòng đã mất: lần đầu xung đột, lần làm lại thêm mới)
         p.Name = "Lâm Phong Vũ";
-        await board.StageAsync(p);
-        await db.SaveChangesAsync();
+        await StageAndSaveWithRetry(board, p);
         Assert.Equal("Lâm Phong Vũ", Assert.Single(db.LeaderboardEntries.AsNoTracking()).Name);
     }
 
@@ -58,8 +69,7 @@ public class ServerEgressTests : IDisposable
         await db.LeaderboardEntries.ExecuteDeleteAsync();
         db.ChangeTracker.Clear();
 
-        await board.StageAsync(p, force: true);   // Lôi đài cần ảnh chụp mới nhất
-        await db.SaveChangesAsync();
+        await StageAndSaveWithRetry(board, p, force: true);   // Lôi đài cần ảnh chụp mới nhất
         Assert.Single(db.LeaderboardEntries.AsNoTracking());
     }
 
