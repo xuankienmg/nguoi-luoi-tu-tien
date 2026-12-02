@@ -48,9 +48,11 @@ public sealed class ServerLeaderboard(GameDbContext db, ServerLeaderboardCache? 
         var now = DateTime.UtcNow;
         if (!force && cache is not null && cache.Staged.TryGetValue(p.Id, out var last)
             && last.Key == s.Key && last.Loadout == loadout && now - last.At < Refresh) return;
-        var e = await db.LeaderboardEntries.FindAsync(p.Id);
+        // Tốc độ (11/2026): dòng đã ghi trước đó (Staged, bị rollback thì đã xóa khỏi Staged) → cập nhật thẳng, không SELECT trước.
+        var stub = db.LeaderboardEntries.Local.FindEntry(p.Id) is null && cache is not null && cache.Staged.ContainsKey(p.Id);
+        var e = stub ? db.LeaderboardEntries.Attach(new LeaderboardEntry { PlayerId = p.Id }).Entity : await db.LeaderboardEntries.FindAsync(p.Id);
         if (e is null) { db.LeaderboardEntries.Add(e = new LeaderboardEntry { PlayerId = p.Id }); cache?.Forget(); }   // người mới: hiện ngay trên bảng
-        else if (!force && e.Key == s.Key && e.Loadout == loadout && now - e.UpdatedAt < Refresh)
+        else if (!stub && !force && e.Key == s.Key && e.Loadout == loadout && now - e.UpdatedAt < Refresh)
         {
             if (cache is not null) cache.Staged[p.Id] = (e.Key, loadout, e.UpdatedAt);
             return;
@@ -62,6 +64,12 @@ public sealed class ServerLeaderboard(GameDbContext db, ServerLeaderboardCache? 
         e.Equipment = JsonSerializer.Serialize(s.Equipment); e.Stats = JsonSerializer.Serialize(s.Stats);
         e.Flagged |= s.Flagged;      // đã gắn cờ thì giữ
         e.Key = s.Key; e.UpdatedAt = now;
+        if (stub)   // bản chưa đọc: ghi mọi cột vừa gán; cờ chỉ ghi khi bật (không xóa cờ đã gắn)
+            foreach (var prop in db.Entry(e).Properties)
+                prop.IsModified = prop.Metadata.Name switch {
+                    nameof(LeaderboardEntry.PlayerId) => false,
+                    nameof(LeaderboardEntry.Flagged) => s.Flagged,
+                    _ => true };
         if (cache is not null) cache.Staged[p.Id] = (s.Key, loadout, now);
     }
 

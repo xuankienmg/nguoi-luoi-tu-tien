@@ -456,7 +456,8 @@ function live(){
 // Tab ẩn được đánh dấu "bẩn" và vẽ lại ngay khi mở (openTab gọi renderPane).
 const PANE_RENDER = {req: () => renderReq(), inv: () => renderInv(), craft: () => renderCraft(), fuse: () => renderFuse(), forge: () => renderForge(), petfuse: () => renderPetFuse(), sell: () => renderSell(),
   spin: () => renderSpin(), map: () => renderMap(), skill: () => renderSkill(), admin: () => renderAdmin(), pet: () => renderPet(),
-  vault: () => typeof renderVault === 'function' && renderVault(), kyduyen: () => renderKyDuyen()};
+  vault: () => typeof renderVault === 'function' && renderVault(), kyduyen: () => renderKyDuyen(),
+  dongphu: () => typeof renderDongPhu === 'function' && renderDongPhu()};
 const paneDirty = new Set();
 function renderPane(id){ if (S && paneDirty.delete(id)) PANE_RENDER[id]?.(); }
 function renderAll(){
@@ -469,5 +470,6 @@ function renderAll(){
   const tipKey = tipEl && !tipEl.hidden && tipEl._for ? (tipEl._for.id || tipEl._for.dataset.equip || tipEl._for.dataset.unequip || '') : '';
   for (const [id, fn] of Object.entries(PANE_RENDER)){ if (paneOff(id)) paneDirty.add(id); else { paneDirty.delete(id); fn(); } }
   renderLog(); live();
+  if (typeof dongPhuTab === 'function') dongPhuTab();   // tab Động Phủ: hiện từ Trúc Cơ, chấm đỏ khi có việc
   if (tipKey){ const el = document.getElementById(tipKey) || document.querySelector(`[data-equip="${tipKey}"],[data-unequip="${tipKey}"]`); if (el && el.matches(':hover')) showTip(el); }
 }

@@ -155,7 +155,7 @@ function permanentPillHtml(k){
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-permpill]');
-  if (b && !b.disabled && !busy) act('use/' + encodeURIComponent(b.dataset.permpill) + '?n=' + b.dataset.count);
+  if (b && !b.disabled) act('use/' + encodeURIComponent(b.dataset.permpill) + '?n=' + b.dataset.count);
 });
 // End permanent pill progress
 

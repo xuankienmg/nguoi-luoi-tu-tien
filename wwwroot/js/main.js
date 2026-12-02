@@ -389,7 +389,7 @@ function setLogOpen(on){
 }
 /** Menu theo nhóm: tab nhóm trên thanh chính (data-group), tab con ở hàng dưới (.subtabs[data-group]).
  *  Bấm tab nhóm mở lại tab con dùng gần nhất. Tính năng mới: thêm nút vào .subtabs của nhóm và id tab vào đây. */
-const NAV_GROUPS = {tuluyen: ['req', 'skill', 'kyduyen']}, navLast = {};
+const NAV_GROUPS = {tuluyen: ['req', 'skill', 'kyduyen', 'dongphu']}, navLast = {};
 const navGroupOf = name => Object.keys(NAV_GROUPS).find(g => NAV_GROUPS[g].includes(name));
 function openTab(name, exact){
   setBookOpen(true);                                            // trước renderPane: paneOff() coi bảng đóng là đang ẩn
@@ -402,7 +402,7 @@ function openTab(name, exact){
   document.querySelectorAll('.tab:not([data-pet-action]):not([data-lc]):not([data-mk-view])').forEach(x => x.setAttribute('aria-selected', x.dataset.tab === top || (!!group && x.dataset.group === group)));
   document.querySelectorAll('.subtabs').forEach(s => { s.hidden = s.dataset.group !== (group || (top === 'pet' ? 'pet' : top === 'craft' ? 'craft' : top === 'market' ? 'market' : '')); });
   if (name === 'skill' && $('pane-skill')?.hidden !== false) skEl = skActive();   // tab Công pháp: mở vào hệ đang kích hoạt
-  ['req','inv','craft','fuse','forge','petfuse','sell','spin','map','skill','pet','market','sect','rank','admin','vault','kyduyen','event'].forEach(id => { const p = $('pane-'+id); if (p) p.hidden = id !== name; });
+  ['req','inv','craft','fuse','forge','petfuse','sell','spin','map','skill','pet','market','sect','rank','admin','vault','kyduyen','dongphu','event'].forEach(id => { const p = $('pane-'+id); if (p) p.hidden = id !== name; });
   if (name === 'pet') renderPet(); else if (name === 'vault') { if (typeof renderVault === 'function') renderVault(); } else renderPane(name);        // tab đang ẩn đã bỏ qua lần vẽ trước → vẽ lại khi mở
   if (name === 'rank') loadRank();                              // bảng xếp hạng: tải khi mở tab
   if (name === 'market') loadMarket();                          // Chợ: tải khi mở tab

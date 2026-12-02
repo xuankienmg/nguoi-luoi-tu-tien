@@ -1,0 +1,35 @@
+/* Động Phủ (Tu luyện → Động Phủ): Linh Khoáng + Dược Viên */
+.dp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:start;color:var(--paper)}
+.dp-lock{color:var(--muted);text-align:center;padding:40px 0}
+.dp-card{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card);min-width:0}
+.dp-card header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.dp-card small{color:var(--muted)}
+.dp-card header small{text-transform:uppercase;letter-spacing:.12em;font-size:11px}
+.dp-card h3{margin:2px 0 0;font-family:var(--f-display);font-size:26px}
+.dp-ico{width:44px;height:44px;object-fit:contain}
+.dp-rows{display:flex;flex-direction:column;gap:6px}
+.dp-rows>div{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.dp-rows b{color:var(--paper);font-variant-numeric:tabular-nums}
+.dp-rows b small{color:var(--jade)}
+.dp-bar{display:block;height:6px}
+.dp-bar i{background:var(--gold)}
+.dp-sub{margin:0;font-size:11px;line-height:1.45;color:var(--muted)}
+.dp-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dp-btn{min-height:38px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--ink-2);color:var(--paper);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:13px;white-space:nowrap}
+.dp-btn small{font-size:10px;color:var(--muted)}
+.dp-btn.gold{border-color:var(--gold);background:#5a4220;color:#ffe8b0;font-weight:600}
+.dp-btn:disabled{opacity:.5;cursor:not-allowed}
+.dp-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.dp-plots{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.dp-plot{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--ink-2)}
+.dp-plot.ready{border-color:var(--jade)}
+.dp-soil{width:44px;height:44px;border-radius:8px;background:repeating-linear-gradient(0deg,#3b2a1c 0 6px,#4a3524 6px 9px)}
+.dp-herb{width:44px;height:44px;display:grid;place-items:center}
+.dp-herb img{max-width:100%;max-height:100%}
+.dp-plot label,.dp-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dp-info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp-info em{font-style:normal;font-size:11px;color:var(--muted)}
+.dp-plot.ready .dp-info em{color:var(--jade)}
+.dp-plot select{min-width:0;max-width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--ink);color:var(--paper);font-size:12px}
+@media(max-width:860px){.dp{grid-template-columns:1fr}}

@@ -29,6 +29,11 @@ if (window.chrome?.webview) document.addEventListener('pointerdown', () => notif
 const quitButton = () => window.chrome?.webview ? '<button type="button" data-quit>Thoát game</button>' : '';
 document.addEventListener('click', e => { if (e.target.closest('[data-quit]')) notifyHost('quit'); });
 let DATA, ITEM = {}, S, recvAt = 0, busy = false;
+// Đang giữ chuột/ngón tay: hoãn vẽ lại tự động (đồng bộ, nhận hàng Chợ). Vẽ lại giữa lúc nhấn và thả thay phần tử
+// dưới con trỏ, trình duyệt không phát sự kiện click → bấm hụt (11/2026).
+let pointerHeld = false;
+addEventListener('pointerdown', () => { pointerHeld = true; }, true);
+for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => { pointerHeld = false; }, true);
 
 /* map-sync:start */
 /** Đồng bộ nhẹ (11/2026): danh sách ải theo mã nội dung (map.areasKey), giữ vài bản gần nhất để lấp vào khi server bỏ trống (map.areasOmitted). */
@@ -159,10 +164,46 @@ function setState(st){
 }
 function localLog(text, kind){ S.logs.unshift({at:new Date().toISOString(), text, kind}); renderLog(); }
 
-async function act(path){              // trả về true khi server đã nhận lệnh thành công
-  if (busy) return false; busy = true;
+/* act-queue:start */
+/** Hàng đợi lệnh (11/2026): bấm khi lệnh trước chưa xong thì xếp hàng chạy tiếp, không bỏ qua.
+ *  Lệnh giống hệt đang chờ thì gộp (tránh dùng/mở hai lần do bấm đúp); đổi ải/chương/độ khó chỉ giữ lệnh mới nhất. */
+const ACT_QUEUE_MAX = 5;
+const isStageAct = path => /^(area|map|diff)\//.test(path);
+function makeActQueue(run, onIdle){
+  const waiting = [];
+  let running = false;
+  async function pump(){
+    if (running) return;
+    running = true;
+    try {
+      while (waiting.length){
+        const job = waiting.shift();
+        let ok = false;
+        try { ok = await run(job.path); } catch(e){ ok = false; }
+        job.done.forEach(resolve => resolve(ok));
+      }
+    } finally { running = false; if (onIdle) onIdle(); }
+  }
+  return {
+    get busy(){ return running || waiting.length > 0; },
+    get size(){ return waiting.length; },
+    push(path){
+      return new Promise(resolve => {
+        const same = waiting.find(j => j.path === path) || (isStageAct(path) && waiting.find(j => isStageAct(j.path)));
+        if (same){ same.path = path; same.done.push(resolve); }
+        else if (waiting.length >= ACT_QUEUE_MAX){ resolve(false); return; }
+        else waiting.push({path, done: [resolve]});
+        pump();
+      });
+    }
+  };
+}
+/* act-queue:end */
+const actQueue = makeActQueue(actNow, () => { busy = false; live(); });
+function act(path){ busy = true; return actQueue.push(path); }   // trả về true khi server đã nhận lệnh thành công
+async function actNow(path){
   const prevRealm = S.realm;
-  const changingStage = /^(area|map|diff)\//.test(path);
+  const changingStage = isStageAct(path);
   if (changingStage && typeof battleStageTravelStart === 'function'){
     battleStageTravelStart();
     notifyHost('stage-travel-start');
@@ -184,7 +225,7 @@ async function act(path){              // trả về true khi server đã nhận
   finally {
     if (changingStage && typeof battleStageTravelCancel === 'function' && battleStageTravelCancel())
       notifyHost('stage-travel-cancel');
-    busy = false; live();
+    live();                               // busy tắt khi hàng đợi chạy hết (actQueue onIdle)
   }
 }
 async function channel(){
@@ -200,10 +241,10 @@ async function channel(){
 let lastSyncAt = 0;
 const syncOnline = () => typeof onlineSession !== 'undefined' && onlineSession.enabled;
 async function sync(){
-  if (busy || !S) return;
+  if (busy || !S || pointerHeld) return;   // giữ chuột: lần hẹn sau (main.js, 4 giây) đồng bộ lại
   lastSyncAt = performance.now();
   const seq = postSeq;
-  try { const r = await api('GET', `/api/players/${S.id}`); if (!busy && seq === postSeq) setState(r.state ?? r); } catch(e){}
+  try { const r = await api('GET', `/api/players/${S.id}`); if (!busy && !pointerHeld && seq === postSeq) setState(r.state ?? r); } catch(e){}
 }
 
 /* ============================================================

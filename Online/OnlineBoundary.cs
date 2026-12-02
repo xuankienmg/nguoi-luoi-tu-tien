@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -9,6 +10,37 @@ namespace VanDao.Online;
 /// <summary>Authentication, ownership and one atomic, idempotent state transition per request.</summary>
 public sealed class OnlineBoundary(RequestDelegate next, SupabaseIdentity identity, ILogger<OnlineBoundary> logger)
 {
+    // Tốc độ (11/2026): DB ở xa (~50 ms mỗi lượt) — bớt được truy vấn nào là mỗi click nhanh hơn chừng ấy.
+    // Nhân vật đã xác minh thuộc tài khoản: nhớ lại, không hỏi DB mỗi request (chủ nhân vật không đổi).
+    private static readonly ConcurrentDictionary<(Guid Owner, Guid Player), byte> Owned = new();
+    // Giới hạn lệnh/giây mỗi tài khoản: đếm trong RAM thay vì COUNT trên OnlineRequests.
+    private static readonly ConcurrentDictionary<Guid, Queue<long>> Recent = new();
+    public const int MaxPerSecond = 10;
+
+    /// <summary>GET chỉ đọc mà client hỏi liên tục (chat Thế giới / Tông Môn): không lấy khóa tài khoản,
+    /// để lệnh của người chơi không phải xếp hàng sau các lượt hỏi này.</summary>
+    public static bool LockFree(string method, string path)
+    {
+        if (!HttpMethods.IsGet(method)) return false;
+        var s = path.TrimEnd('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return s.Length >= 4 && s[0] == "api" && s[1] == "players" && Guid.TryParse(s[2], out _)
+            && (s.Length == 4 && s[3] == "chat" || s.Length == 5 && s[3] == "sect" && s[4] == "chat");
+    }
+
+    /// <summary>Đã đủ MaxPerSecond lệnh trong 1 giây qua thì từ chối; không thì ghi nhận lệnh này.</summary>
+    public static bool RateLimited(Guid owner, long nowMs)
+    {
+        if (Recent.Count > 20_000) Recent.Clear();
+        var q = Recent.GetOrAdd(owner, _ => new Queue<long>());
+        lock (q)
+        {
+            while (q.Count > 0 && nowMs - q.Peek() >= 1000) q.Dequeue();
+            if (q.Count >= MaxPerSecond) return true;
+            q.Enqueue(nowMs);
+            return false;
+        }
+    }
+
     public async Task InvokeAsync(HttpContext ctx, GameDbContext db, OnlineOptions options)
     {
         var env = ctx.Request.Path.Equals("/api/env", StringComparison.OrdinalIgnoreCase);
@@ -69,7 +101,8 @@ public sealed class OnlineBoundary(RequestDelegate next, SupabaseIdentity identi
         await using var transaction = await db.Database.BeginTransactionAsync(ctx.RequestAborted);
         try {
             // Cross-process/replica lock on the authenticated account; held until database commit.
-            await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtextextended({owner.ToString()}, 0));", ctx.RequestAborted);
+            if (!LockFree(ctx.Request.Method, path))
+                await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtextextended({owner.ToString()}, 0));", ctx.RequestAborted);
             if (mutation) {
                 var previous = await db.OnlineRequests.FindAsync([owner.Value, requestId], ctx.RequestAborted);
                 if (previous is not null) {
@@ -78,15 +111,17 @@ public sealed class OnlineBoundary(RequestDelegate next, SupabaseIdentity identi
                     ctx.Response.Headers["X-Idempotent-Replay"] = "true";
                     await ctx.Response.WriteAsync(OnlineRequestBody.Unpack(previous.Response), ctx.RequestAborted); return;
                 }
-                var since = DateTime.UtcNow.AddSeconds(-1);
-                if (await db.OnlineRequests.CountAsync(r => r.OwnerId == owner && r.CreatedAt > since, ctx.RequestAborted) >= 10) {
+                if (RateLimited(owner.Value, Environment.TickCount64)) {
                     await Error(ctx, 429, "Thao tác quá nhanh. Hãy chờ một giây."); return;
                 }
             }
             var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
-            if (segments.Length >= 3 && Guid.TryParse(segments[2], out var id)
-                && !await db.Players.AnyAsync(p => p.Id == id, ctx.RequestAborted)) {
-                await Error(ctx, 404, "Không tìm thấy tu sĩ thuộc tài khoản này."); return;
+            if (segments.Length >= 3 && Guid.TryParse(segments[2], out var id) && !Owned.ContainsKey((owner.Value, id))) {
+                if (!await db.Players.AnyAsync(p => p.Id == id, ctx.RequestAborted)) {
+                    await Error(ctx, 404, "Không tìm thấy tu sĩ thuộc tài khoản này."); return;
+                }
+                if (Owned.Count > 50_000) Owned.Clear();
+                Owned[(owner.Value, id)] = 0;
             }
             if (mutation && path.TrimEnd('/') == "/api/players" && await db.Players.AnyAsync(ctx.RequestAborted)) {
                 await Error(ctx, 409, "Tài khoản đã có nhân vật. Hãy dùng nhân vật hiện tại."); return;

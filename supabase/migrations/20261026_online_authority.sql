@@ -1177,3 +1177,21 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM game."__EFMigrationsHistory" WHERE "MigrationId" = '20261202120000_OnlineDongPhu') THEN
+    ALTER TABLE game."Players" ADD COLUMN IF NOT EXISTS "DongPhuState" text NOT NULL DEFAULT '';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM game."__EFMigrationsHistory" WHERE "MigrationId" = '20261202120000_OnlineDongPhu') THEN
+    INSERT INTO game."__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261202120000_OnlineDongPhu', '8.0.11');
+    END IF;
+END $EF$;
+COMMIT;

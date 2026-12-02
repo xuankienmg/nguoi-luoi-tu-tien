@@ -789,6 +789,10 @@ namespace VanDao.Online.Migrations
                     b.Property<int>("Diff")
                         .HasColumnType("integer");
 
+                    b.Property<string>("DongPhuState")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("DiffProg")
                         .IsRequired()
                         .HasColumnType("text");

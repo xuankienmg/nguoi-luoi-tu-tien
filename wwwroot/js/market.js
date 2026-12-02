@@ -74,7 +74,8 @@ async function marketClaimTick(){
   if (!S || busy || MODE === 'panel' || S.realm < 1) return;
   try {
     const req = api('POST', `/api/players/${S.id}/market/claim`), seq = postSeq, res = await req;
-    if (res.message && !busy && seq === postSeq){ setState(res.state); notifyHost('changed'); }   // nhật ký đã ghi giao dịch
+    // nhật ký đã ghi giao dịch; đang giữ chuột thì để lần hẹn đồng bộ kế tiếp (≤4 giây) vẽ lại
+    if (res.message && !busy && seq === postSeq){ if (pointerHeld) lastSyncAt = 0; else setState(res.state); notifyHost('changed'); }
   } catch(e){}
 }
 setInterval(marketClaimTick, 60000);
