@@ -42,7 +42,7 @@ public static partial class KyDuyen
     }
 
     /// <summary>Đơn vị linh thạch theo cảnh giới (giá và thưởng của kỳ duyên nhân với số này).</summary>
-    public static long StoneUnit(int realm) => 50L * (long)Math.Pow(5, Math.Clamp(realm, 0, Books.Length - 1));
+    public static long StoneUnit(int realm) => 50L * (long)Math.Pow(5, Math.Clamp(realm, 0, BookRealms - 1));
 
     /// <summary>Kỳ duyên của nhân vật ở khung này: cố định theo Id + giờ bắt đầu khung, tải lại vẫn ra cùng kỳ duyên.</summary>
     public static Encounter Pick(Guid id, Slot s) =>
@@ -55,17 +55,31 @@ public static partial class KyDuyen
     public static int[] Pages(Player p)
     {
         var a = new int[Books.Length];
-        var parts = p.ThienThu.Split(',');
+        var parts = p.ThienThu.Split(';')[0].Split(',');
         for (var i = 0; i < a.Length && i < parts.Length; i++)
             a[i] = int.TryParse(parts[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? Math.Clamp(n, 0, PagesPerBook) : 0;
         return a;
     }
-    public static void SetPages(Player p, int[] pages) => p.ThienThu = string.Join(',', pages);
+    public static void SetPages(Player p, int[] pages)
+    {
+        var keep = KeepsEnding(p);
+        p.ThienThu = string.Join(',', pages) + (keep ? LegacyEndingMark : "");
+    }
 
-    /// <summary>Quyển nhận trang: quyển thấp nhất chưa đủ trong các quyển đã mở (quyển i mở khi cảnh giới ≥ i). -1 = không còn quyển nào nhận.</summary>
+    /// <summary>Đánh dấu người đã gom đủ 10 quyển trước khi Thiên Thư lên 20 quyển: giữ thưởng cái kết dù chưa đủ Hạ quyển.</summary>
+    public const string LegacyEndingMark = ";ket";
+    /// <summary>Giữ cái kết cũ: đã có dấu, hoặc dữ liệu kiểu cũ (≤ 10 quyển, không dấu) đã đủ cả 10 quyển.</summary>
+    public static bool KeepsEnding(Player p)
+    {
+        if (p.ThienThu.EndsWith(LegacyEndingMark, StringComparison.Ordinal)) return true;
+        var parts = p.ThienThu.Split(',');
+        return parts.Length == BookRealms && parts.All(x => int.TryParse(x, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) && n >= PagesPerBook);
+    }
+
+    /// <summary>Quyển nhận trang: quyển đầu tiên (theo Order) chưa đủ trong các quyển đã mở (cảnh giới ≥ BookRealm). -1 = không còn quyển nào nhận.</summary>
     public static int Target(int[] pages, int realm)
     {
-        for (var i = 0; i <= Math.Min(realm, pages.Length - 1); i++) if (pages[i] < PagesPerBook) return i;
+        foreach (var i in Order) if (i < pages.Length && BookRealm(i) <= realm && pages[i] < PagesPerBook) return i;
         return -1;
     }
 
@@ -83,9 +97,9 @@ public static partial class KyDuyen
 
     public static bool Complete(int[] pages) => pages.All(n => n >= PagesPerBook);
 
-    /// <summary>Kết thúc khi đủ 10 quyển, theo Đạo Tâm hiện tại (null = chưa đủ).</summary>
+    /// <summary>Kết thúc khi đủ 20 quyển (hoặc đã đủ 10 quyển trước bản 20 quyển), theo Đạo Tâm hiện tại (null = chưa đủ).</summary>
     public static Ending? EndingFor(Player p) =>
-        !Complete(Pages(p)) ? null : p.DaoTam >= PathAt ? Endings[0] : p.DaoTam <= -PathAt ? Endings[1] : Endings[2];
+        !Complete(Pages(p)) && !KeepsEnding(p) ? null : p.DaoTam >= PathAt ? Endings[0] : p.DaoTam <= -PathAt ? Endings[1] : Endings[2];
 
     /// <summary>Tổng chỉ số vĩnh viễn: mọi quyển đã đủ + kết thúc (nếu có).</summary>
     public static Bonus Total(Player p)

@@ -228,7 +228,7 @@ public static class BiCanhData
 
     // ---- thưởng ----
     public const double StoneRealmFactor = 2.5;         // cân bằng 11/2026: mỗi cảnh giới nhân 2,5 (trước dùng KyDuyen.StoneUnit nhân 5)
-    public static double StoneUnit(int realm) => 50 * Math.Pow(StoneRealmFactor, Math.Clamp(realm, 0, KyDuyen.Books.Length - 1));
+    public static double StoneUnit(int realm) => 50 * Math.Pow(StoneRealmFactor, Math.Clamp(realm, 0, KyDuyen.BookRealms - 1));
     public const double StoneRewardMult = .5;           // cân bằng 11/2026: giảm linh thạch cuối ải còn một nửa
     public const int IronPerFloor = 4, IronPerBoss = 10;   // cân bằng 11/2026: tăng Tinh Thiết (trước 2/tầng + 5/Boss)
     /// <summary>Thưởng theo số tầng đã qua. stoneRng chọn loại tinh thạch.</summary>

@@ -78,8 +78,9 @@ public class KyDuyenTests : IDisposable
     [Fact]
     public void DataHasTenBooksAndValidEncounters()
     {
-        Assert.Equal(10, KyDuyen.Books.Length);
-        Assert.True(KyDuyen.Books.Length <= GameData.Realms.Count);   // Thiên Thư 10 quyển; cảnh giới sau Chân Tiên (Kim Tiên) đã mở đủ cả 10
+        Assert.Equal(20, KyDuyen.Books.Length);   // 2 quyển mỗi cảnh giới
+        Assert.True(KyDuyen.BookRealms <= GameData.Realms.Count);
+        Assert.All(Enumerable.Range(0, KyDuyen.BookRealms), r => Assert.Equal(2, Enumerable.Range(0, KyDuyen.Books.Length).Count(i => KyDuyen.BookRealm(i) == r)));
         Assert.Equal(27, KyDuyen.Encounters.Length);
         Assert.Equal(KyDuyen.Encounters.Length, KyDuyen.Encounters.Select(e => e.Id).Distinct().Count());
         foreach (var e in KyDuyen.Encounters)
@@ -147,14 +148,30 @@ public class KyDuyenTests : IDisposable
     {
         var pages = new int[KyDuyen.Books.Length];
         pages[0] = 8;
-        Assert.Equal(1, KyDuyen.AddPages(pages, realm: 0, 3));   // chỉ quyển 1 mở: 1 trang vào, 2 trang mất
-        Assert.Equal(9, pages[0]);
+        Assert.Equal(3, KyDuyen.AddPages(pages, realm: 0, 3));   // Luyện Khí mở 2 quyển: 1 trang đủ quyển gốc, 2 trang sang Hạ quyển (chỉ số 10)
+        Assert.Equal(9, pages[0]); Assert.Equal(2, pages[10]);
+        Assert.Equal(7, KyDuyen.AddPages(pages, realm: 0, 20));   // đủ Hạ quyển, 13 trang mất
         Assert.Equal(-1, KyDuyen.Target(pages, 0));
         Assert.Equal(3, KyDuyen.AddPages(pages, realm: 2, 3));
         Assert.Equal(3, pages[1]);
         pages[1] = 8;
-        Assert.Equal(2, KyDuyen.AddPages(pages, realm: 2, 2));   // 1 trang đủ quyển 2, 1 trang sang quyển 3
-        Assert.Equal(9, pages[1]); Assert.Equal(1, pages[2]);
+        Assert.Equal(2, KyDuyen.AddPages(pages, realm: 2, 2));   // 1 trang đủ quyển 2, 1 trang sang Hạ quyển cùng cảnh giới
+        Assert.Equal(9, pages[1]); Assert.Equal(1, pages[11]);
+    }
+
+    [Fact]
+    public void LegacyTenBookEndingIsKeptAfterNewPages()
+    {
+        var p = new Player { ThienThu = string.Join(',', Enumerable.Repeat(9, 10)), DaoTam = 12 };   // dữ liệu cũ: đủ 10 quyển
+        Assert.Same(KyDuyen.Endings[0], KyDuyen.EndingFor(p));
+        var pages = KyDuyen.Pages(p);
+        KyDuyen.AddPages(pages, 9, 3);
+        KyDuyen.SetPages(p, pages);
+        Assert.EndsWith(KyDuyen.LegacyEndingMark, p.ThienThu);
+        Assert.Equal(3, KyDuyen.Pages(p)[10]);
+        Assert.Same(KyDuyen.Endings[0], KyDuyen.EndingFor(p));
+        var fresh = new Player { ThienThu = string.Join(',', Enumerable.Repeat(9, 10).Concat(Enumerable.Repeat(0, 10))) };   // đủ 10 quyển gốc sau bản mới: chưa có kết
+        Assert.Null(KyDuyen.EndingFor(fresh));
     }
 
     [Fact]
@@ -162,9 +179,9 @@ public class KyDuyenTests : IDisposable
     {
         var p = new Player { ThienThu = "9,4,x" };
         var pages = KyDuyen.Pages(p);
-        Assert.Equal(new[] { 9, 4, 0, 0, 0, 0, 0, 0, 0, 0 }, pages);
+        Assert.Equal(new[] { 9, 4 }.Concat(Enumerable.Repeat(0, 18)), pages);   // dữ liệu cũ 10 quyển: Hạ quyển bắt đầu từ 0
         KyDuyen.SetPages(p, pages);
-        Assert.Equal("9,4,0,0,0,0,0,0,0,0", p.ThienThu);
+        Assert.Equal("9,4," + string.Join(',', Enumerable.Repeat(0, 18)), p.ThienThu);
     }
 
     [Fact]
@@ -173,7 +190,7 @@ public class KyDuyenTests : IDisposable
         var p = new Player { ThienThu = "9,9,3" };
         Assert.Equal(KyDuyen.Books[0].Bonus + KyDuyen.Books[1].Bonus, KyDuyen.Total(p));
         Assert.Null(KyDuyen.EndingFor(p));
-        var full = new Player { ThienThu = string.Join(',', Enumerable.Repeat(9, 10)), DaoTam = 12 };
+        var full = new Player { ThienThu = string.Join(',', Enumerable.Repeat(9, 20)), DaoTam = 12 };
         Assert.Same(KyDuyen.Endings[0], KyDuyen.EndingFor(full));
         full.DaoTam = -10; Assert.Same(KyDuyen.Endings[1], KyDuyen.EndingFor(full));
         full.DaoTam = 9; Assert.Same(KyDuyen.Endings[2], KyDuyen.EndingFor(full));

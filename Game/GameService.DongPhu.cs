@@ -57,6 +57,7 @@ public partial class GameService
         DpGuard(p);
         var s = Load(p); var n = Plots(p.Realm);
         if (plot < 0 || plot >= n) throw new GameException("Luống không hợp lệ.");
+        if (plot >= UnlockedPlots(s)) throw new GameException("Luống này chưa mở khóa.");
         if (!GameData.ItemById.ContainsKey(item) || !CanPlant(item, p.Realm)) throw new GameException("Chưa trồng được loại linh thảo này.");
         while (s.Plots.Count < n) s.Plots.Add(new());
         if (s.Plots[plot].Item.Length > 0) throw new GameException("Luống này đang có cây.");
@@ -66,6 +67,21 @@ public partial class GameService
         s.Plots[plot] = new() { Item = item, PlantedAt = DpNow(now) };
         Store(p, s);
         return Log(p, $"Gieo {GameData.ItemById[item].Name} ở luống {plot + 1} (tốn {cost:N0} linh thạch).", "good");
+    }
+
+    /// <summary>Mở khóa luống kế tiếp của Dược Viên bằng linh thạch (phải mở theo thứ tự, cần đủ cảnh giới).</summary>
+    public (string msg, string kind) DongPhuUnlockPlot(Player p)
+    {
+        DpGuard(p);
+        var s = Load(p); var i = UnlockedPlots(s);
+        if (i >= MaxPlots) throw new GameException("Dược Viên đã mở hết luống.");
+        if (p.Realm < PlotRealm[i]) throw new GameException($"Đạt {GameData.Realms[PlotRealm[i]].Name} để mở luống {i + 1}.");
+        var cost = PlotUnlockCost[i];
+        if (p.Count("linh_thach") < cost) throw new GameException($"Cần {cost:N0} linh thạch để mở luống {i + 1}.");
+        p.Add("linh_thach", -cost);
+        s.PlotsUnlocked = i + 1;
+        Store(p, s);
+        return Log(p, $"Mở khóa luống {i + 1} Dược Viên (tốn {cost:N0} linh thạch).", "good");
     }
 
     /// <summary>Thu hoạch mọi luống đã chín (plot = -1) hoặc một luống.</summary>
@@ -90,9 +106,10 @@ public partial class GameService
         if (!DongPhuUnlocked(p)) return null;
         var t = DpNow(now); var s = Load(p);
         Accrue(s, t);   // chỉ tính để hiển thị, không lưu
-        var n = Plots(p.Realm);
-        var plots = Enumerable.Range(0, n).Select(i =>
+        var open = UnlockedPlots(s);
+        var plots = Enumerable.Range(0, MaxPlots).Select(i =>
         {
+            if (i >= open) return new DongPhuPlotDto(i, null, 0, 0, true, PlotUnlockCost[i], PlotRealm[i], GameData.Realms[PlotRealm[i]].Name);
             var x = i < s.Plots.Count ? s.Plots[i] : null;
             if (x is null || x.Item.Length == 0 || !GameData.ItemById.ContainsKey(x.Item)) return new DongPhuPlotDto(i, null, 0, 0);
             return new DongPhuPlotDto(i, x.Item, x.PlantedAt * 1000, (x.PlantedAt + GrowSeconds(x.Item)) * 1000);

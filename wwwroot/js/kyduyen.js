@@ -1,4 +1,4 @@
-/* js/kyduyen.js: Kỳ duyên Thiên Thư: 6 khung giờ mỗi ngày, chọn một trong hai lối, gom 10 quyển Thiên Thư. */
+/* js/kyduyen.js: Kỳ duyên Thiên Thư: 6 khung giờ mỗi ngày, chọn một trong hai lối, gom 20 quyển Thiên Thư (2 quyển mỗi cảnh giới). */
 const KD_SEEN = 'van-dao-kd-seen-' + MODE;   // mỗi cửa sổ (dải / bảng / web) nhớ riêng, tránh cửa sổ này "nuốt" thông báo của cửa sổ kia
 const kdTime = ms => new Date(ms).toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh'})   // giờ Việt Nam, khớp 08 · 12 · 19 · 22 giờ;
 const kdAttr = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
@@ -70,20 +70,21 @@ function kdHeartHtml(k){
       <h3>Đạo Tâm <small><b>${k.daoTam > 0 ? '+' : ''}${k.daoTam}</b> · <span>${path}</span></small></h3>
       <div class="kd-meter" role="img" aria-label="Đạo Tâm ${k.daoTam}"><i style="left:${pct}%"></i></div>
       <div class="kd-scale"><span>Tà</span><span>Trung</span><span>Chính</span></div>
-      ${k.ending ? `<p class="kd-end"><b>${k.ending}</b> ${k.endingText}</p>` : '<p class="kd-hint">Mỗi lựa chọn đẩy Đạo Tâm về một phía. Gom đủ mười quyển Thiên Thư, Đạo Tâm quyết định cái kết.</p>'}
+      ${k.ending ? `<p class="kd-end"><b>${k.ending}</b> ${k.endingText}</p>` : '<p class="kd-hint">Mỗi lựa chọn đẩy Đạo Tâm về một phía. Gom đủ hai mươi quyển Thiên Thư, Đạo Tâm quyết định cái kết.</p>'}
       ${ends ? `<h4>Ba cái kết</h4><ul>${ends}</ul>` : ''}
     </aside>`;
 }
-/** Thiên Thư: lưới 10 quyển, 9 vạch trang mỗi quyển; bấm quyển đã đủ để đọc lời tựa. */
+/** Thiên Thư: lưới 20 quyển (2 quyển mỗi cảnh giới), 9 vạch trang mỗi quyển; bấm quyển đã đủ để đọc lời tựa. */
 function kdBooksHtml(k){
-  const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+  const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
   const pages = k.books.reduce((n, b) => n + b.pages, 0), need = k.books.reduce((n, b) => n + b.need, 0), done = k.books.filter(b => b.pages >= b.need).length;
+  const opened = k.books.filter(b => b.open).length;
   const cur = k.books.findIndex(b => b.open && b.pages < b.need), sel = kdBook >= 0 && kdBook < k.books.length ? kdBook : Math.max(0, cur);
   const cards = k.books.map((b, i) => {
     const full = b.pages >= b.need, st = full ? 'done' : !b.open ? 'lock' : b.pages > 0 || i === cur ? 'cur' : '';
     const title = b.name;   // giữ nguyên tên đầy đủ: bản dịch tra theo cả chuỗi
     const pips = Array.from({length: b.need}, (_, j) => `<i${j < b.pages ? ' class="on"' : ''}></i>`).join('');
-    const sub = !b.open ? (DATA?.realms?.[i]?.name ? `Mở ở cảnh giới ${DATA.realms[i].name}` : 'Mở ở cảnh giới kế') : full ? 'Đã đủ' : i === cur ? 'Đang thu thập' : 'Chưa có trang';
+    const sub = !b.open ? (DATA?.realms?.[b.realm ?? i]?.name ? `Mở ở cảnh giới ${DATA.realms[b.realm ?? i].name}` : 'Mở ở cảnh giới kế') : full ? 'Đã đủ' : i === cur ? 'Đang thu thập' : 'Chưa có trang';
     return `<li><button type="button" class="kd-book ${st}${i === sel ? ' sel' : ''}" data-kd-book="${i}" aria-pressed="${i === sel}" aria-label="${kdAttr(b.name)}">
         <span class="kd-bk-top"><em>${ROMAN[i] || i + 1}</em><small>${b.open ? `${b.pages}/${b.need}` : ''}</small></span>
         <b>${title}</b><span class="kd-bk-bonus">${b.bonus}</span>
@@ -94,6 +95,7 @@ function kdBooksHtml(k){
       <p>${sb.lore || (sb.open ? 'Gom đủ trang để đọc lời tựa của quyển này.' : 'Quyển này chưa mở.')}</p></div></div>` : '';
   return `<section class="kd-tome" aria-label="Thiên Thư">
       <h3>Thiên Thư <small><span>${pages}/${need} trang</span> · <span>${done}/${k.books.length} quyển</span></small></h3>
+      <p class="kd-open-n">Cảnh giới ${S.realmName || ''} học được ${opened}/${k.books.length} quyển · mỗi cảnh giới mở thêm 2 quyển</p>
       <ol class="kd-grid">${cards}</ol>${lore}
     </section>`;
 }
@@ -131,6 +133,8 @@ function kyDuyenNotice(){
   const o = S?.kyDuyen?.open, tab = $('tab-kyduyen');
   if (tab){ tab.hidden = !S?.kyDuyen; tab.classList.toggle('kd-dot', !!o); }   // máy chủ cũ không có kỳ duyên → ẩn tab
   $('tab-g-tuluyen')?.classList.toggle('kd-dot', !!o);                          // Kỳ duyên nằm trong nhóm Tu luyện: chấm cả trên tab nhóm
+  const books = S?.kyDuyen?.books || [];                                         // Thiên Thư đã gom đủ / số quyển cảnh giới hiện tại học được
+  if (typeof tabCount === 'function') tabCount('tab-kyduyen', books.length ? `${books.filter(b => b.pages >= b.need).length}/${books.filter(b => b.open).length}` : '', 'Thiên Thư đã gom / học được ở cảnh giới này');
   renderKdCard();
   if (!o || MODE !== 'strip') return;
   let seen = ''; try { seen = localStorage.getItem(KD_SEEN) || ''; } catch(e){}

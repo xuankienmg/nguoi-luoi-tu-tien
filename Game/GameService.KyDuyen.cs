@@ -100,6 +100,7 @@ public partial class GameService
         }
         var pages = KyDuyen.Pages(p);
         var doneBefore = pages.Select(n => n >= KyDuyen.PagesPerBook).ToArray();
+        var endBefore = KyDuyen.EndingFor(p) is not null;
         var added = KyDuyen.AddPages(pages, p.Realm, o.Pages);
         KyDuyen.SetPages(p, pages);
         foreach (var (item, qty) in o.Items) p.Add(item, qty);
@@ -115,8 +116,8 @@ public partial class GameService
         for (var i = 0; i < pages.Length; i++)
             if (!doneBefore[i] && pages[i] >= KyDuyen.PagesPerBook)
                 AddLog(p, $"Ghép đủ {KyDuyen.Books[i].Name}: {KyDuyen.Books[i].Bonus.Text()} vĩnh viễn.", "gold");
-        if (!doneBefore.All(d => d) && KyDuyen.EndingFor(p) is { } end)
-            AddLog(p, $"Đủ mười quyển Thiên Thư · {end.Name}: {end.Bonus.Text()}.", "gold");
+        if (!endBefore && KyDuyen.EndingFor(p) is { } end)
+            AddLog(p, $"Đủ hai mươi quyển Thiên Thư · {end.Name}: {end.Bonus.Text()}.", "gold");
 
         var gains = new List<string>();
         if (added > 0) gains.Add($"+{added} trang Thiên Thư");
@@ -154,8 +155,8 @@ public partial class GameService
                 new[] { node.A, node.B }.Select(c => new KyDuyenChoiceDto(c.Label, (int)Math.Round(c.Chance * 100), c.Cost * unit, Hint(c.Win, unit)))
                     .Append(new KyDuyenChoiceDto(KyDuyenSkipLabel, 100, 0, "")).ToList());   // chỉ số KyDuyenSkip = 2
         }
-        var books = KyDuyen.Books.Select((b, i) => new ThienThuBookDto(b.Name, pages[i], KyDuyen.PagesPerBook, p.Realm >= i, b.Bonus.Text(),
-            pages[i] >= KyDuyen.PagesPerBook ? b.Lore : null)).ToList();
+        var books = KyDuyen.Order.Select(i => (b: KyDuyen.Books[i], i)).Select(x => new ThienThuBookDto(x.b.Name, pages[x.i], KyDuyen.PagesPerBook,
+            p.Realm >= KyDuyen.BookRealm(x.i), x.b.Bonus.Text(), pages[x.i] >= KyDuyen.PagesPerBook ? x.b.Lore : null, KyDuyen.BookRealm(x.i))).ToList();   // xếp theo cảnh giới
         var end = KyDuyen.EndingFor(p);
         return new(at is not null, blocked, open, KyDuyen.Next(now).Start.ToUnixTimeMilliseconds(), p.DaoTam, books, end?.Name, end?.Text,
             Player.AdminEnabled ? KyDuyen.Encounters.Select(x => new KyDuyenPickDto(x.Id, x.Title)).ToList() : null,

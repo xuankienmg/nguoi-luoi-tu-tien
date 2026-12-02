@@ -127,7 +127,7 @@ public record StateDto(
     GemStateDto? GemState = null, StarterChoiceDto? StarterChoice = null,
     AlchemyDto? Alchemy = null,   // cấp luyện đan và tỉ lệ phẩm đan tiến giai
     List<BuffDto>? Buffs = null,   // hiệu lực đan hỗ trợ đang có
-    KyDuyenDto? KyDuyen = null,   // kỳ duyên Thiên Thư: khung đang mở, tiến độ 10 quyển, Đạo Tâm
+    KyDuyenDto? KyDuyen = null,   // kỳ duyên Thiên Thư: khung đang mở, tiến độ 20 quyển, Đạo Tâm
     bool Speed2 = false, bool Speed2On = false,   // Gói Tốc Hành: đã mở / đang bật thám hiểm ×2
     BoNguyenDto? BoNguyen = null,   // hiệu quả Bổ Nguyên Đan hôm nay
     DailyLoginDto? DailyLogin = null,   // quà đăng nhập hằng ngày (vòng 7 ngày)
@@ -264,14 +264,14 @@ public record PetBattleDto(Guid Id, string Name, string Image, string Element, P
 /// <summary>Kỳ duyên Thiên Thư. Open = kỳ duyên khung đang mở chưa xử lý (null = không có). NextAt: giờ mở khung kế (Unix ms).</summary>
 public record KyDuyenDto(bool Online, string? Blocked, KyDuyenOpenDto? Open, long NextAt, int DaoTam, List<ThienThuBookDto> Books, string? Ending, string? EndingText,
     List<KyDuyenPickDto>? Encounters = null,   // chỉ ở admin mode: danh sách để chọn kỳ duyên khi kích hoạt
-    List<KyDuyenEndingDto>? Endings = null);   // ba cái kết khi đủ 10 quyển, theo Đạo Tâm
+    List<KyDuyenEndingDto>? Endings = null);   // ba cái kết khi đủ 20 quyển, theo Đạo Tâm
 /// <summary>Path: "Chính" (Đạo Tâm ≥ PathAt) · "Tà" (≤ −PathAt) · "Trung" (còn lại).</summary>
 public record KyDuyenEndingDto(string Name, string Path, string Bonus);
 public record KyDuyenPickDto(string Id, string Title);
 public record KyDuyenOpenDto(string Key, long EndsAt, string Title, string Text, List<KyDuyenChoiceDto> Choices);
 /// <summary>Chance: % thành công · Cost: linh thạch trả trước · Hint: kết quả khi thành công.</summary>
 public record KyDuyenChoiceDto(string Label, int Chance, long Cost, string Hint);
-public record ThienThuBookDto(string Name, int Pages, int Need, bool Open, string Bonus, string? Lore);
+public record ThienThuBookDto(string Name, int Pages, int Need, bool Open, string Bonus, string? Lore, int Realm = 0);   // Realm: cảnh giới mở quyển
 
 public record ChatMessageDto(long Id, DateTime At, string Kind, string Name, int Realm, string RealmName, string Text, bool Mine);
 /// <summary>Enabled=false: bản offline, giao diện ẩn tab Thế giới. CanPost/CooldownLeft/LockReason chỉ để hiển thị, server vẫn kiểm lại khi gửi.</summary>
@@ -314,7 +314,7 @@ public record ForgeShelfDto(string Id, bool Bought, bool Owned);
 /// <summary>Động Phủ: Linh Khoáng (Stored tính tới Now, client tự cộng Rate theo giờ) + luống Dược Viên + giống trồng được.</summary>
 public record DongPhuDto(int MineLevel, int MineLevelCap, int MineMaxLevel, long Rate, long NextRate, long Stored, long Cap, long UpgradeCost, long Now,
     List<DongPhuPlotDto> Plots, List<DongPhuSeedDto> Seeds);
-public record DongPhuPlotDto(int Index, string? Item, long PlantedAt, long ReadyAt);
+public record DongPhuPlotDto(int Index, string? Item, long PlantedAt, long ReadyAt, bool Locked = false, long UnlockCost = 0, int NeedRealm = 0, string? NeedRealmName = null);
 public record DongPhuSeedDto(string Item, long Cost, int Seconds, int Qty);
 public record BiCanhDto(int Used, int Limit, int Best, BiCanhRunDto? Run, bool Unlimited = false);   // Unlimited: admin không giới hạn lượt vào
 public record BiCanhRelicDto(string Id, string Name, string Icon, string Text, string Set);

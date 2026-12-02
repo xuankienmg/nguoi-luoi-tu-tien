@@ -23,6 +23,7 @@ const petButton=document.getElementById('btnPet');if(petButton)petButton.innerHT
 const SUBTAB_OUTLINES={
  dot_pha:'<path d="M12 3c2 4-2 5 1 8 1-2 2-3 3-4 3 4 4 7 2 10a7 7 0 0 1-12 0c-2-3 0-7 3-9-1 4 1 5 2 6 2-4-1-6 1-11Z"/>',
  cong_phap:'<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v15c-3-1-6-1-9 1-3-2-6-2-9-1ZM12 6v15M6 9l3 1m-3 3 3 1m6-4 3-1m-3 5 3-1"/>',
+ dong_phu:'<path d="M2 21 9 7l3 4 3-6 7 16Z"/><path d="M8 21v-3a4 4 0 0 1 8 0v3"/><path d="M15 5l1-2m2 3 2-1"/>',
  ky_duyen:'<path d="M5 3h13a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2ZM5 19c0-2 2-3 4-3h11"/><path d="m12 6 1.5 3.5L17 11l-3.5 1.5L12 16l-1.5-3.5L7 11l3.5-1.5Z"/>',
  lo_ren:'<path d="M3 14h13l-2 3H8l-1 3h8M6 11h13M19 11l2-3H8M11 8l2-5 2 5"/>',
  luyen_khi:'<path d="m5 3 6 3-3 5-6-3Zm4 6 9 11M3 15h18l-4 3v3H7v-3Z"/>',
@@ -40,7 +41,7 @@ const SUBTAB_OUTLINES={
  cua_toi:'<path d="M5 3h14v18H7a2 2 0 0 1-2-2ZM5 18h14"/><circle cx="12" cy="8" r="2"/><path d="M8 15c0-5 8-5 8 0Z"/>'
 };
 function subtabIcon(key){return `<svg class="subtab-art" viewBox="0 0 24 24" aria-hidden="true">${SUBTAB_OUTLINES[key]||''}</svg>`;}
-const CULTIVATION_SUBTAB_ART={req:'dot_pha',skill:'cong_phap',kyduyen:'ky_duyen'};
+const CULTIVATION_SUBTAB_ART={req:'dot_pha',skill:'cong_phap',kyduyen:'ky_duyen',dongphu:'dong_phu'};
 document.querySelectorAll('.subtabs[data-group="tuluyen"]>[data-tab]').forEach(button=>{
  const art=CULTIVATION_SUBTAB_ART[button.dataset.tab];if(!art)return;
  const label=button.textContent.trim();
@@ -64,6 +65,14 @@ document.querySelectorAll('.subtabs[data-group="market"]>[data-mk-view]').forEac
  const label=button.textContent.trim();
  button.innerHTML=subtabIcon(art)+`<span>${label}</span>`;
 });
+/** Số nhỏ cạnh nhãn tab con (vd số công pháp học được, số Thiên Thư); text rỗng = ẩn. */
+function tabCount(id, text, tip = ''){
+ const tab = document.getElementById(id); if (!tab) return;
+ let b = tab.querySelector('.tab-count');
+ if (!text){ b?.remove(); return; }
+ if (!b){ b = document.createElement('b'); b.className = 'tab-count'; tab.appendChild(b); }
+ b.textContent = text; b.title = tip;
+}
 function renderConceptNavigation(){
  const balance=(id,key)=>{const node=document.getElementById(id);if(node)node.textContent=S?fmt(S.inventory?.[key]||0):'—';};
  balance('navStones','linh_thach');balance('navPremium','thuong_pham_linh_thach');

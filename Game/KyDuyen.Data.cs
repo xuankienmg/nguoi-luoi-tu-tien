@@ -45,19 +45,35 @@ public static partial class KyDuyen
     /// <summary>Lối dẫn tới câu hỏi thứ hai.</summary>
     private static Choice N(string label, Step next) => new(label, 1, 0, O(0, 0, ""), null, next);
 
-    /// <summary>Quyển i mở khi cảnh giới ≥ i.</summary>
+    /// <summary>Số cảnh giới có Thiên Thư; mỗi cảnh giới mở 2 quyển (cân bằng 12/2026: 10 → 20 quyển).</summary>
+    public const int BookRealms = 10;
+    /// <summary>Quyển i mở khi cảnh giới ≥ BookRealm(i): quyển 0–9 (gốc) và 10–19 (Hạ quyển) — giữ chỉ số cũ để không lệch tiến độ đã lưu.</summary>
+    public static int BookRealm(int i) => i % BookRealms;
+    /// <summary>Thứ tự nhận trang / hiển thị: theo cảnh giới, trong cùng cảnh giới quyển gốc trước Hạ quyển.</summary>
+    public static readonly int[] Order = [.. Enumerable.Range(0, 2 * BookRealms).OrderBy(BookRealm).ThenBy(i => i)];
     public static readonly Book[] Books =
     [
         new("Quyển Nhất · Khí Hải", "Trang đầu Thiên Thư kể chuyện thuở hỗn độn, linh khí tụ thành biển, người đầu tiên học cách hít thở cùng trời đất.", new(QiPct: 3)),
         new("Quyển Nhị · Đạo Cơ", "Thiên Thư chép rằng nền móng của đạo không xây bằng đá mà bằng ý chí; ai giữ được tâm thì cơ không sụp.", new(HpPct: 3)),
         new("Quyển Tam · Kim Đan", "Một vị chân nhân vô danh ngưng tụ kim đan giữa sấm sét, để lại dòng chữ: kiên nhẫn là lửa luyện đan tốt nhất.", new(AtkPct: 3)),
         new("Quyển Tứ · Nguyên Anh", "Nguyên anh rời thân dạo chơi tam giới; Thiên Thư cảnh báo kẻ quên đường về sẽ hóa cô hồn.", new(DefPct: 3)),
-        new("Quyển Ngũ · Hóa Thần", "Ở cảnh giới này, Thiên Thư lần đầu nhắc đến kẻ đã xé nó thành mười quyển: một người từng đứng trên đỉnh tiên đạo.", new(ResistAll: 15)),
+        new("Quyển Ngũ · Hóa Thần", "Ở cảnh giới này, Thiên Thư lần đầu nhắc đến kẻ đã xé nó thành hai mươi quyển: một người từng đứng trên đỉnh tiên đạo.", new(ResistAll: 15)),
         new("Quyển Lục · Luyện Hư", "Hư không không phải trống rỗng; Thiên Thư vẽ lại bản đồ những vết nứt mà kẻ xé sách đã đi qua.", new(QiPct: 3)),
-        new("Quyển Thất · Hợp Thể", "Kẻ xé sách muốn hợp nhất với Thiên Đạo nhưng bị chính đạo tâm phản phệ; mười quyển văng khắp hạ giới.", new(HpPct: 5)),
+        new("Quyển Thất · Hợp Thể", "Kẻ xé sách muốn hợp nhất với Thiên Đạo nhưng bị chính đạo tâm phản phệ; hai mươi quyển văng khắp hạ giới.", new(HpPct: 5)),
         new("Quyển Bát · Đại Thừa", "Thiên Thư hé lộ: mỗi người gom đủ các quyển đều phải trả lời một câu hỏi, đạo của ngươi vì ai mà tu?", new(AtkPct: 5)),
         new("Quyển Cửu · Độ Kiếp", "Chín đạo lôi kiếp được ghi tên từng đạo; người thuộc tên lôi thì lôi không đánh nhầm.", new(DefPct: 5)),
-        new("Quyển Thập · Chân Tiên", "Trang cuối để trống. Thiên Thư chờ người gom đủ mười quyển tự viết lên đó con đường của mình.", new(CritDmg: 50)),
+        new("Quyển Thập · Chân Tiên", "Trang cuối để trống. Thiên Thư chờ người gom đủ hai mươi quyển tự viết lên đó con đường của mình.", new(CritDmg: 50)),
+        // ---- Hạ quyển: quyển thứ hai mỗi cảnh giới, thưởng bằng quyển gốc cùng cảnh giới ----
+        new("Quyển Nhất Hạ · Thổ Nạp", "Nửa sau quyển Khí Hải dạy cách thở ra: hút vào bao nhiêu linh khí thì phải trả lại trời đất bấy nhiêu, mới không nghẹn đạo.", new(QiPct: 3)),
+        new("Quyển Nhị Hạ · Trúc Cơ", "Thiên Thư vẽ chín tầng đài đá; tầng nào xây vội, mưa gió trăm năm sau sẽ tìm đến đúng tầng ấy.", new(HpPct: 3)),
+        new("Quyển Tam Hạ · Đan Hỏa", "Lửa luyện đan không đến từ lò mà từ tâm; tâm nóng vội thì đan nứt, tâm nguội lạnh thì đan tắt.", new(AtkPct: 3)),
+        new("Quyển Tứ Hạ · Xuất Khiếu", "Nguyên anh xuất khiếu phải để lại một sợi tơ nối với thân; Thiên Thư chép tên những kẻ đã cắt đứt sợi tơ ấy.", new(DefPct: 3)),
+        new("Quyển Ngũ Hạ · Thần Thức", "Thần thức trải rộng ngàn dặm vẫn không nhìn thấu lòng mình; trang này chỉ viết một câu: hãy nhắm mắt lại.", new(ResistAll: 15)),
+        new("Quyển Lục Hạ · Phá Hư", "Kẻ xé sách để lại dấu chân trên hư không; ai lần theo đủ xa sẽ thấy dấu chân ấy bắt đầu run rẩy.", new(QiPct: 3)),
+        new("Quyển Thất Hạ · Hợp Đạo", "Thân và đạo hợp làm một thì đau cũng là đạo; Thiên Thư ghi lại tiếng kêu cuối cùng của kẻ xé sách.", new(HpPct: 5)),
+        new("Quyển Bát Hạ · Viên Mãn", "Đại thừa viên mãn không phải là có tất cả, mà là không còn gì phải giữ; trang này nhẹ như không.", new(AtkPct: 5)),
+        new("Quyển Cửu Hạ · Lôi Kiếp", "Đạo lôi thứ mười không có tên; Thiên Thư chỉ dặn: kẻ nào đọc được tên nó thì đã thành tiên.", new(DefPct: 5)),
+        new("Quyển Thập Hạ · Tiên Lộ", "Mặt sau trang cuối in một dấu tay mờ; ướm thử, ngươi thấy nó vừa khít bàn tay mình.", new(CritDmg: 50)),
     ];
 
     public static readonly Ending[] Endings =
@@ -110,11 +126,11 @@ public static partial class KyDuyen
                 new("Theo nàng vào hang", 1, 0, F("cuu_vi_yeu_ho", 2, 0, "Ngươi chém tan hồ yêu giữa hang tối, trong ổ nó còn hai trang Thiên Thư.", stones: 4)),
                 new("Từ chối, đi đường lớn", 1, 0, O(1, 1, "Nàng cười khẩy, hóa thành làn khói trắng tan mất, để lại một trang giấy trên tuyết.")))),
             new("Vạch trần yêu khí", 1, 0, F("cuu_vi_yeu_ho", 3, 2, "Yêu hồ lộ nguyên hình, chín đuôi quật loạn rồi gục xuống; ba trang Thiên Thư rơi khỏi vạt áo nó."))),
-        // manh mối: tự xưng trưởng lão mà áo vá, mắt liếc túi trữ vật; Thiên Thư chỉ có mười quyển
+        // manh mối: tự xưng trưởng lão mà áo vá, mắt liếc túi trữ vật; Thiên Thư chỉ có hai mươi quyển
         new("tien_nhan", "Tiên nhân truyền đạo", "Một lão giả tự xưng Thái Thượng trưởng lão, nói ngươi có tiên duyên, chỉ cần dâng linh thạch là được truyền trọn một quyển Thiên Thư. Tay áo lão vá chằng vá đụp, mắt cứ liếc về túi trữ vật của ngươi.",
             new("Dâng linh thạch", 1, 5, O(0, 0, "Lão ôm linh thạch biến mất, \"quyển Thiên Thư\" để lại chỉ là giấy trắng.")),
-            N("Hỏi lão về Thiên Thư", new("Lão vuốt râu, nói Thiên Thư có mười một quyển, quyển cuối viết bằng vàng ròng, chỉ người dâng đủ linh thạch mới được xem.",
-                new("Tin lời, dâng linh thạch", 1, 5, O(0, -1, "Lão cười hề hề rồi độn thổ mất dạng. Ngươi chợt nhớ Thiên Thư chỉ có mười quyển.")),
+            N("Hỏi lão về Thiên Thư", new("Lão vuốt râu, nói Thiên Thư có hai mươi mốt quyển, quyển cuối viết bằng vàng ròng, chỉ người dâng đủ linh thạch mới được xem.",
+                new("Tin lời, dâng linh thạch", 1, 5, O(0, -1, "Lão cười hề hề rồi độn thổ mất dạng. Ngươi chợt nhớ Thiên Thư chỉ có hai mươi quyển.")),
                 new("Vạch mặt kẻ lừa đảo", 1, 0, O(2, 2, "Lão giật mình đánh rơi hai trang Thiên Thư thật đã trộm được, rồi co giò bỏ chạy."))))),
         // manh mối: hắn khoe giết trăm tu sĩ nhưng lưỡi đao chưa từng dính máu
         new("son_tac", "Sơn tặc chặn đường", "Ba tên sơn tặc chặn đường đòi phí qua núi. Tên cầm đầu khoe đã giết cả trăm tu sĩ, nhưng thanh đao trên tay hắn bóng loáng, lưỡi chưa từng sứt mẻ.",
