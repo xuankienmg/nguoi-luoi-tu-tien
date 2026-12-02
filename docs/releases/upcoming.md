@@ -29,8 +29,14 @@
 - **Khiêu chiến** trả kết quả nhanh hơn rõ rệt (bớt hơn một nửa lượt gọi máy chủ mỗi trận).
 
 ### 🏔️ Mới: Động Phủ (Tu luyện → Động Phủ, mở từ Trúc Cơ)
-- **Linh Khoáng**: khai mở rồi tự sinh **linh thạch mỗi giờ**, kể cả khi offline (kho chứa tối đa 12 giờ). Dùng linh thạch **nâng cấp** để tăng sản lượng, tối đa cấp 20; cấp tối đa mở dần theo cảnh giới.
-- **Dược Viên**: 3 luống (thêm luống ở Nguyên Anh và Hợp Thể). Mua giống bằng linh thạch, chờ chín rồi **thu hoạch 3 cây** mỗi luống; linh thảo cao cấp hơn mở theo cảnh giới.
+- **Linh Khoáng**: khai mở rồi tự sinh **linh thạch mỗi giờ**, kể cả khi offline (kho chứa tối đa 12 giờ). Dùng linh thạch **nâng cấp** để tăng sản lượng, tối đa **cấp 40**; cấp tối đa mở dần theo cảnh giới (Trúc Cơ cấp 8, mỗi cảnh giới +4).
+- **Dược Viên**: 5 luống, luống 1 mở sẵn; **mở khóa** các luống còn lại bằng linh thạch (luống 4 cần Nguyên Anh, luống 5 cần Hợp Thể). Mua giống bằng linh thạch, chờ chín rồi **thu hoạch 3 cây** mỗi luống; linh thảo cao cấp hơn mở theo cảnh giới.
+
+### 🧭 Tab Tu luyện
+- Tab **Công pháp** hiện số công pháp đang học/nâng được; tab **Kỳ duyên** hiện số Thiên Thư đã gom trên số quyển học được ở cảnh giới hiện tại (vd 2/5); bảng Thiên Thư ghi rõ cảnh giới này học được bao nhiêu quyển. Tab Động Phủ có biểu tượng riêng.
+
+### 📜 Thiên Thư: 20 quyển
+- Mỗi cảnh giới nay mở **2 quyển Thiên Thư** (thêm 10 Hạ quyển, mỗi quyển thưởng bằng quyển cùng cảnh giới). Tổng **20 quyển**; cái kết Đạo Tâm mở khi gom đủ cả 20. Ai đã có cái kết từ trước vẫn **giữ nguyên thưởng cái kết**.
 
 ### 🎰 Vòng quay
 - Thêm nút **Quay ×50**: quay 50 lượt một lần (cần 50 vé, 50 lượt quay trong ngày và 50 ô trống trong Hành trang). Áp dụng cho cả vòng trang bị và vòng Linh Thú.

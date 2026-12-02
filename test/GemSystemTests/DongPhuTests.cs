@@ -64,7 +64,8 @@ public class DongPhuTests : IDisposable
     {
         var (game, p) = await Setup();
         var st = game.DongPhuStateFor(p, T0)!;
-        Assert.Equal(DongPhuData.Plots(1), st.Plots.Count);
+        Assert.Equal(DongPhuData.MaxPlots, st.Plots.Count);
+        Assert.Single(st.Plots, x => !x.Locked);   // chỉ luống 1 mở sẵn
         Assert.DoesNotContain(st.Seeds, s => s.Item == "thien_nien_sam");   // linh thảo Nguyên Anh chưa trồng được
         Assert.Throws<GameException>(() => game.DongPhuPlant(p, 0, "thien_nien_sam", T0));
         var herb = "tu_linh_thao"; var have = p.Count(herb);
@@ -74,5 +75,31 @@ public class DongPhuTests : IDisposable
         game.DongPhuHarvest(p, -1, T0.AddSeconds(DongPhuData.GrowSeconds(herb)));
         Assert.Equal(have + DongPhuData.HarvestQty, p.Count(herb));
         Assert.Null(game.DongPhuStateFor(p, T0)!.Plots[0].Item);
+    }
+
+    [Fact]
+    public async Task PlotsUnlockInOrderWithStonesAndRealm()
+    {
+        var (game, p) = await Setup();
+        Assert.Throws<GameException>(() => game.DongPhuPlant(p, 1, "tu_linh_thao", T0));   // luống 2 chưa mở
+        var before = p.Count("linh_thach");
+        game.DongPhuUnlockPlot(p);
+        game.DongPhuUnlockPlot(p);
+        Assert.Equal(before - DongPhuData.PlotUnlockCost[1] - DongPhuData.PlotUnlockCost[2], p.Count("linh_thach"));
+        game.DongPhuPlant(p, 2, "tu_linh_thao", T0);
+        Assert.Throws<GameException>(() => game.DongPhuUnlockPlot(p));   // luống 4 cần Nguyên Anh
+        p.Realm = 3;
+        game.DongPhuUnlockPlot(p);
+        var st = game.DongPhuStateFor(p, T0)!;
+        Assert.Equal(4, st.Plots.Count(x => !x.Locked));
+        Assert.Equal(6, st.Plots[4].NeedRealm);
+    }
+
+    [Fact]
+    public void MineLevelCapDoubled()
+    {
+        Assert.Equal(40, DongPhuData.MineMaxLevel);
+        Assert.Equal(8, DongPhuData.MineLevelCap(1));
+        Assert.Equal(40, DongPhuData.MineLevelCap(20));
     }
 }

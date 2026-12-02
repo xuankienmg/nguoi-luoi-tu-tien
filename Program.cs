@@ -324,6 +324,7 @@ public static class Program
         api.MapPost("/players/{id:guid}/dongphu/mine/upgrade", (Guid id, GameService game) => Run(id, game, p => game.DongPhuMineUpgrade(p)));
         api.MapPost("/players/{id:guid}/dongphu/mine/collect", (Guid id, GameService game) => Run(id, game, p => game.DongPhuMineCollect(p)));
         api.MapPost("/players/{id:guid}/dongphu/plant", (Guid id, int? i, string? item, GameService game) => Run(id, game, p => game.DongPhuPlant(p, i ?? -1, item ?? "")));
+        api.MapPost("/players/{id:guid}/dongphu/plot/unlock", (Guid id, GameService game) => Run(id, game, p => game.DongPhuUnlockPlot(p)));
         api.MapPost("/players/{id:guid}/dongphu/harvest", (Guid id, int? i, GameService game) => Run(id, game, p => game.DongPhuHarvest(p, i ?? -1)));
         // Thái Hư Bí Cảnh: vào (2 lượt/ngày) · chọn cửa i · chọn cổ vật i (-1 bỏ qua) · kỳ ngộ c · thương nhân i (-1 rời đi) · rút lui · đóng bảng tổng kết
         api.MapPost("/players/{id:guid}/bicanh/enter", (Guid id, GameService game) => Run(id, game, p => game.EnterBiCanh(p)));

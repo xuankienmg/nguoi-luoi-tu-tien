@@ -471,5 +471,9 @@ function renderAll(){
   for (const [id, fn] of Object.entries(PANE_RENDER)){ if (paneOff(id)) paneDirty.add(id); else { paneDirty.delete(id); fn(); } }
   renderLog(); live();
   if (typeof dongPhuTab === 'function') dongPhuTab();   // tab Động Phủ: hiện từ Trúc Cơ, chấm đỏ khi có việc
+  if (typeof tabCount === 'function'){   // tab Công pháp: số kỹ năng lĩnh ngộ / nâng được bằng điểm hiện có
+    const n = (DATA.skillTree || []).filter(s => skState(s).st === 'avail').length;
+    tabCount('tab-skill', n ? String(n) : '', 'Công pháp học được');
+  }
   if (tipKey){ const el = document.getElementById(tipKey) || document.querySelector(`[data-equip="${tipKey}"],[data-unequip="${tipKey}"]`); if (el && el.matches(':hover')) showTip(el); }
 }

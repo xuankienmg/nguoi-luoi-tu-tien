@@ -115,3 +115,6 @@ body.strip .kd-timer-row em { font-size: 9px; min-width: 28px; }
 .kd-lore b { color: var(--kd-title); } .kd-lore p { margin-top: 2px; max-width: 900px; font-style: italic; color: #c9d6d0; }
 @media (max-width: 900px) { .kd-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .kd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kd2 .kd-choices { grid-template-columns: 1fr 1fr; } .kd2 .kd-choices .kd-skip { grid-column: 1 / -1; } }
+
+.kd-open-n{margin:-4px 0 8px;font-size:12px;color:var(--muted)}
+
