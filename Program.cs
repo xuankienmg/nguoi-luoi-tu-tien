@@ -119,7 +119,8 @@ public static class Program
         // Server online không có save local: không tạo thư mục (container chạy user không có quyền ghi).
         var dbFile = builder.Environment.IsDevelopment() ? "vandao_dev.db" : "vandao.db";
         builder.Services.AddDbContext<GameDbContext>(o => {
-            if (online.IsServer) o.UseNpgsql(builder.Configuration.GetConnectionString("Game"), OnlineSchema.Npgsql);
+            if (online.IsServer) o.UseNpgsql(builder.Configuration.GetConnectionString("Game"), OnlineSchema.Npgsql)
+                .AddInterceptors(new DbTimingCommandInterceptor(), new DbTimingConnectionInterceptor(), new DbTimingTransactionInterceptor());   // header Server-Timing
             else o.UseSqlite(builder.Configuration.GetConnectionString("Game") ?? $"Data Source={Path.Combine(AppPaths.DataDir, dbFile)}");
         });
         builder.Services.AddScoped<GameService>();
@@ -298,7 +299,7 @@ public static class Program
         api.MapPost("/players/{id:guid}/redeem", (Guid id, string? code, GameService game) =>
             RunAsync(id, game, async p => await game.RedeemCodeAsync(p, code)));
 
-        // Tài Xỉu: đổi linh thạch lấy vé (n = số vé, 0 = tối đa) · quay vòng trang bị 10 phẩm (n = số lượt, tối đa 10)
+        // Tài Xỉu: đổi linh thạch lấy vé (n = số vé, 0 = tối đa) · quay vòng trang bị 10 phẩm (n = số lượt, tối đa 50)
         api.MapPost("/players/{id:guid}/spin/buy", (Guid id, int? n, string? mode, GameService game) =>
             Run(id, game, p => game.BuySpinTicket(p, n ?? 1, mode == "pet")));
         api.MapPost("/players/{id:guid}/spin", (Guid id, int? n, string? mode, GameService game) =>

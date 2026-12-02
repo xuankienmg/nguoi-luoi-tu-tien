@@ -531,7 +531,7 @@ public static partial class GameData
     // ---- Vòng quay (Luyện chế): đổi SpinTicketPrice linh thạch lấy 1 vé; mỗi lượt quay ra 1 trang bị bộ cảnh giới hiện tại, phẩm theo SpinWeights ----
     public const string SpinTicket = "ve_tai_xiu";
     // Kinh tế linh thạch (10/2026): linh thạch rơi chỉ tăng ~×2.5 mỗi cảnh giới (trước ~×6), phí tầng/đột phá/luyện chế/giá bán đan giảm theo cùng tỉ lệ
-    public const int SpinTicketPrice = 100_000, SpinMaxBatch = 10, SpinHistoryKeep = 30;
+    public const int SpinTicketPrice = 100_000, SpinMaxBatch = 50, SpinHistoryKeep = 30;
     /// <summary>Quay Linh Thú: vé riêng (Vé Linh Thú), 300.000 linh thạch / vé.</summary>
     public const string PetSpinTicket = "ve_linh_thu";
     public const int PetSpinTicketPrice = 300_000;

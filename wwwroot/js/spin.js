@@ -99,7 +99,8 @@ function renderSpin(){
   $('spHub').disabled = off || tk < 1 || remaining < 1;
   $('spWheel').classList.toggle('spinning', spinBusy);
   $('spAct').innerHTML = `<div class="sp2-btns"><button class="sp2-go" data-sp-go="1" ${off || tk < 1 || remaining < 1 ? 'disabled' : ''}>Quay ×1</button>
-    <button class="sp2-go alt" data-sp-go="10" ${off || tk < 10 || remaining < 10 ? 'disabled' : ''} data-tip="Quay 10 lượt một lần&#10;Cần 10 vé, 10 lượt quay trong ngày và 10 ô trống trong hành trang">Quay ×10</button></div>
+    <button class="sp2-go alt" data-sp-go="10" ${off || tk < 10 || remaining < 10 ? 'disabled' : ''} data-tip="Quay 10 lượt một lần&#10;Cần 10 vé, 10 lượt quay trong ngày và 10 ô trống trong hành trang">Quay ×10</button>
+    <button class="sp2-go alt" data-sp-go="50" ${off || tk < 50 || remaining < 50 ? 'disabled' : ''} data-tip="Quay 50 lượt một lần&#10;Cần 50 vé, 50 lượt quay trong ngày và 50 ô trống trong hành trang">Quay ×50</button></div>
     <p class="sp2-note" role="status">${tk ? `Còn <b>${fmt(tk)}</b> vé` : '<b class="miss">Chưa có vé</b> · đổi vé ở cột bên phải'} · ${spinMode === 'pet' ? 'Thú Đản vào Hành trang, ấp ở Linh thú' : 'trang bị vào Hành trang'}</p>`;
   const btn = (n, lab, cls = '') => `<button class="sp2-buy ${cls}" data-sp-buy="${n}" ${off || (n ? canBuy < n : maxBuy < 1) ? 'disabled' : ''}>${lab}</button>`;
   $('spBuy').innerHTML = `<div class="sp2-tk"><span class="ev-cell lg">${itemImg(cfg.ticket)}</span>

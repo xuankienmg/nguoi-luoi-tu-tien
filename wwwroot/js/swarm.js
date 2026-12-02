@@ -511,7 +511,7 @@
     { id: 'thaihu', name: 'Thái Hư Bí Cảnh', tag: 'Leo 15 tầng · chọn cửa, chọn cổ vật', img: 'img/boss_hon_don.png', direct: true,
       usage: () => (typeof S !== 'undefined' && S && S.biCanh) || null, open: () => window.BiCanh?.open(),
       desc: 'Mỗi tầng chọn 1 trong 2–3 cửa: quái, tinh anh, kỳ ngộ, thương nhân, linh tuyền. Máu giữ qua các tầng; Boss ở tầng 5, 10, 15.',
-      rewards: ['Linh thạch, Tinh Thiết, đan, tinh thạch theo tầng sâu nhất; qua tầng 15 có Rương hiếm', '2 lượt mỗi ngày'] },
+      rewards: ['Linh thạch, Tinh Thiết, vé quay, tinh thạch theo tầng sâu nhất; qua tầng 15 có Rương hiếm', '2 lượt mỗi ngày'] },
     { id: 'soon', locked: true },
   ];
   const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';

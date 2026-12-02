@@ -464,13 +464,13 @@ function drawStandAura(g, hero, realmIdx, t){
 function drawStandHero(g, hero, realmIdx, t, ambient=true){
   const profile = SKIN_ACTOR_SHEETS[hero];
   const thanhSam = hero === 'img/hero_luyenkhi.png';
-  const image = thanhSam ? skImg('img/skin/luyenkhi_inventory_breeze.png')
+  const image = thanhSam ? skImg('img/hero_luyenkhi_stand.png')   // ảnh đứng cân đối như ngoài màn đánh (bản breeze cũ dáng lùn, trông móp)
     : profile && !profile.static ? skImg(profile.inventorySrc || `img/skin/${profile.id}_actions.png`) : null;
   const sheetDrawn = typeof drawInventorySprite === 'function' && drawInventorySprite(g,hero,t,reduce);
   const drawn = sheetDrawn || !!image;
   if (!sheetDrawn && image){
-    drawInventoryIdle(g,image,thanhSam ? {fw:384,fh:320,ax:192,ay:308,bodyHeight:210}
-      : {fw:480,fh:440,ax:240,ay:420,bodyHeight:profile.bodyHeight},t,reduce);
+    drawInventoryIdle(g,image,thanhSam ? {fw:163,fh:360,ax:88,ay:359,bodyHeight:360}
+      : {fw:480,fh:440,ax:240,ay:420,bodyHeight:profile.bodyHeight},t,reduce || thanhSam);   // ảnh dự phòng lúc sheet chưa tải: đứng yên (uốn dải ảnh nhỏ gây giật)
   }
   if(ambient&&typeof drawSkinFx==='function')drawSkinFx(g,hero,'front',160,306,278,t,'idle',0,reduce);
   if(sheetDrawn && typeof drawInventoryWeaponFx==='function')drawInventoryWeaponFx(g,hero,t,reduce,realmIdx);
@@ -526,6 +526,20 @@ function drawHeroZoom(avatar, still, drawn){
     g.drawImage(still, (320 - w) / 2, (320 - h) / 2, w, h);
   }
 }
+/** Ghi innerHTML nhưng dùng lại các <img> đã tải xong cùng src: vẽ lại túi (mỗi lần đồng bộ ~4 giây) không còn tạo ảnh mới
+ *  → trình duyệt không phải giải mã lại icon (nhiều file 1–2 MB) nên ô không bị trống / hiện dần. */
+function setHtmlKeepImgs(root, html){
+  const old = new Map();
+  root.querySelectorAll('img').forEach(im => { if (im.complete && im.naturalWidth){ const a = old.get(im.src); a ? a.push(im) : old.set(im.src, [im]); } });
+  root.innerHTML = html;
+  if (!old.size) return;
+  root.querySelectorAll('img').forEach(im => {
+    const o = old.get(im.src)?.pop(); if (!o) return;
+    for (const {name} of [...o.attributes]) if (name !== 'src' && !im.hasAttribute(name)) o.removeAttribute(name);
+    for (const {name, value} of [...im.attributes]) if (name !== 'src' && o.getAttribute(name) !== value) o.setAttribute(name, value);
+    im.replaceWith(o);
+  });
+}
 function renderInv(){
   const pane = $('pane-inv'), host = pane?.closest('aside.book'), hostTop = host?.scrollTop, SCROLLERS = '.iv-char-in, #ivGrid, .iv-cats';
   const keep = pane ? [pane.scrollTop, [...pane.querySelectorAll(SCROLLERS)].map(el => [el.scrollTop, el.scrollLeft])] : null;
@@ -539,6 +553,9 @@ function renderInv(){
   if (host) host.scrollTop = hostTop;
   if (keep){ pane.scrollTop = keep[0]; pane.querySelectorAll(SCROLLERS).forEach((el, i) => { const k = keep[1][i]; if (k){ el.scrollTop = k[0]; el.scrollLeft = k[1]; } }); }
   if ($('ivZoomPop')?.hidden === false) heroZoom(heroZoomHover || heroZoomPinned);
+  // Canvas nhân vật vừa được tạo mới (trống, ẩn, ảnh tĩnh hiện lại): vẽ ngay trong lượt này, không chờ khung sprite kế tiếp
+  // — nếu không, mỗi lần đồng bộ (~1–2 giây) nhân vật chớp / giật một nhịp.
+  if (S) drawInventoryAvatar(performance.now() / 1000);
 }
 /** Nút + ở khung nhân vật: rê chuột / focus (chạm trên màn cảm ứng) hiện khung nhân vật phóng to, giữ chuyển động và nền phía sau
  *  (drawHeroZoom chép lại mỗi khung hình). Khung nổi gắn vào body để không bị cột nhân vật (tự cuộn) cắt mất. */
@@ -664,7 +681,7 @@ function renderInvInner(){
       <nav class="pager iv-pager" aria-label="Trang hành trang">${pagerHtml(bagPage, pages, 'data-bagpage')}<span class="pg-info">Trang ${bagPage + 1}/${pages}</span></nav>
     </section>`;
   const sheet = invSel && !ivStats && ivMobile() ? invSheetHtml() : (ivSheetKey = '', '');
-  $('pane-inv').innerHTML = `<div class="iv iv2" style="--aura:${r.aura}">${charHtml}${bagHtml}${sheet}</div>`;
+  setHtmlKeepImgs($('pane-inv'), `<div class="iv iv2" style="--aura:${r.aura}">${charHtml}${bagHtml}${sheet}</div>`);
   liveInv();
 }
 /* ===== Giao diện Hành trang 11/2026: màn Chỉ số (bỏ khung chi tiết bên phải: xem bằng tooltip, thao tác bằng nhấp đúp / chuột phải / phím tắt); bán hàng loạt ở Luyện chế · Bán ===== */
