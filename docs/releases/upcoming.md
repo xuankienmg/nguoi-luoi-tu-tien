@@ -1,11 +1,11 @@
-## 🛠️ Người Lười Tu Tiên 0.16.1 — Động Phủ hết trống!
+## 🛠️ Người Lười Tu Tiên 0.16.2 — Online trở lại!
 
-Đạo hữu ơi, bản vá nhỏ để ai vừa cập nhật 0.16.0 cũng vào được Động Phủ. Cập nhật Launcher và vào game thôi! 👇
+Đạo hữu ơi, máy chủ đã chuyển nhà sang địa chỉ mới, bản vá này giúp bản tải về kết nối lại được. Cập nhật Launcher và vào game thôi! 👇
 
 ### 🛠️ Sửa lỗi
-- Sửa lỗi bấm **Động Phủ** (hoặc mở nhóm Tu luyện) thì bảng **trống trơn, mất cả hàng tab con** ở một số máy sau khi cập nhật: game còn giữ một phần giao diện bản cũ. Từ bản này, mỗi lần cập nhật game tự làm mới giao diện, không cần xóa gì.
-- Bản web: nếu vẫn thấy bảng trống, nhấn **Ctrl + F5** một lần để tải lại.
+- Sửa lỗi bản tải về **không kết nối được máy chủ** (không đăng nhập được, Thiên bảng / Chợ / Lôi đài báo lỗi): game giờ kết nối tới máy chủ mới **nguoiluoitutien.fun**. Dữ liệu nhân vật vẫn còn nguyên.
+- Bản web chơi tại **https://nguoiluoitutien.fun**.
 
 Hẹn gặp đạo hữu trên Thiên bảng! ⚔️
 
-#NguoiLuoiTuTien #TuTien #GameIdle #CapNhat0161
+#NguoiLuoiTuTien #TuTien #GameIdle #CapNhat0162
