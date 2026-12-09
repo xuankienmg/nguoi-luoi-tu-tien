@@ -20,7 +20,7 @@ public static class ChristmasEvent
         DailyQuestData.DailyChests[0] with { Points = 3, Items = [new(Envelope, 2), .. DailyQuestData.DailyChests[0].Items] },
         DailyQuestData.DailyChests[2] with
         {
-            Points = 8,
+            Points = 5,
             Items = [new(Envelope, 3), new(ForgeData.Rewind, 3), new("thu_dan_thuong_co", 1), new(GemChest9, 1), .. DailyQuestData.DailyChests[2].Items]
         },
         DailyQuestData.DailyChests[4] with

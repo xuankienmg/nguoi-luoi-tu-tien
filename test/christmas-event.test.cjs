@@ -27,7 +27,7 @@ function setup(now = Date.parse('2026-12-20T12:00:00+07:00')) {
     addEventListener(type, handler) { click = handler; }
   };
   const ev = {active: true, endsAt: now + 3600000, earned: 20, hung: 0,
-    milestones: [3,8,10].map(points => ({points, claimed: false, rewards: []}))};
+    milestones: [3,5,10].map(points => ({points, claimed: false, rewards: []}))};
   const context = vm.createContext({
     Date: class extends Date { static now() { return now; } },
     S: {christmas: ev, inventory: {}, dailyQuest: {points: 0, maxPoints: 100, weekPoints: 0}},
@@ -46,7 +46,7 @@ function setup(now = Date.parse('2026-12-20T12:00:00+07:00')) {
 
 test('tree changes at each milestone and distinguishes held ornaments from hung ornaments', () => {
   const {ev, nav, body, render} = setup();
-  for (const [hung, stage] of [[0,0],[2,0],[3,1],[7,1],[8,2],[9,2],[10,3],[15,3]]) {
+  for (const [hung, stage] of [[0,0],[2,0],[3,1],[4,1],[5,2],[9,2],[10,3],[15,3]]) {
     ev.hung = hung;
     render();
     assert.match(body.innerHTML, new RegExp('xm-stage-' + stage));

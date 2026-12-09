@@ -138,7 +138,7 @@ public record StateDto(
     BiCanhDto? BiCanh = null, List<PermanentPillDto>? PermanentPills = null, DongPhuDto? DongPhu = null,
     ChristmasDto? Christmas = null);
 
-public record ChristmasDto(bool Active, long EndsAt, int Earned, int Hung, string? Blocked, List<DailyQuestChestDto> Milestones);
+public record ChristmasDto(bool Active, long EndsAt, int Earned, int Hung, string? Blocked, List<DailyQuestChestDto> Milestones, bool AdminCanClaim = false);
 
 /// <summary>Quà đăng nhập: Today = ô hôm nay (0..6; đã nhận thì là ô vừa nhận), ResetAt = 00:00 giờ VN kế tiếp.</summary>
 public record DailyLoginDto(bool Online, int Today, bool ClaimedToday, long ResetAt, List<List<ItemQtyDto>> Days, string? Blocked);

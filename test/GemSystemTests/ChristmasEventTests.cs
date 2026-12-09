@@ -29,6 +29,7 @@ public class ChristmasEventTests
     [Fact]
     public async Task HangingClaimingAndReloadingPreserveProgress()
     {
+        Player.SetRequestAdmin(false);
         using var db = new GameDbContext(new DbContextOptionsBuilder<GameDbContext>()
             .UseSqlite("Data Source=:memory:").Options);
         db.Database.OpenConnection();
@@ -42,6 +43,7 @@ public class ChristmasEventTests
                 GameService.RecordDailyAt(player, task.Id, task.Need, Start.AddDays(day));
 
         var now = Start.AddDays(4);
+        Assert.Equal(new[] { 3, 5, 10 }, GameService.ChristmasStateAt(player, now).Milestones.Select(m => m.Points));
         Assert.Equal(10, player.Christmas2026Earned);
         Assert.Throws<GameException>(() => game.ClaimChristmasAt(player, 0, now));
         Assert.Throws<GameException>(() => game.HangChristmasAt(player, null));
@@ -86,5 +88,12 @@ public class ChristmasEventTests
         var saved = await db.Players.FindAsync(player.Id);
         Assert.Equal(10, saved!.Christmas2026Hung);
         Assert.Equal(7, saved.Christmas2026Claimed);
+
+        Player.SetRequestAdmin(true);
+        var admin = new Player();
+        Assert.True(GameService.ChristmasStateAt(admin, null).AdminCanClaim);
+        game.ClaimChristmasAt(admin, 0, null);
+        Assert.Equal(2, admin.Count(ChristmasEvent.Envelope));
+        Assert.Throws<GameException>(() => game.ClaimChristmasAt(admin, 0, null));
     }
 }

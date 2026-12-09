@@ -6,8 +6,9 @@
   const dqReady = () => typeof dailyQuestReady === 'function' ? dailyQuestReady(S.dailyQuest) : 0;   // js/daily-quest.js
   const eventReady = ev => ev?.active ? (ev.milestones || []).filter(m => m.ready).length : 0;
   const christmasOpen = ev => !!ev?.active && Date.now() < ev.endsAt;
-  const christmasReady = ev => christmasOpen(ev) && !ev.blocked
-    ? ev.milestones.filter(m => ev.hung >= m.points && !m.claimed).length : 0;
+  const christmasVisible = ev => christmasOpen(ev) || !!ev?.adminCanClaim;
+  const christmasReady = ev => christmasVisible(ev) && !ev.blocked
+    ? ev.milestones.filter(m => (ev.adminCanClaim || ev.hung >= m.points) && !m.claimed).length : 0;
   const leftText = ms => {
     const s = Math.max(0, Math.floor((ms - Date.now()) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
     return h ? `${h} giờ ${m} phút` : `${m} phút`;
@@ -17,8 +18,8 @@
   /** Danh sách sự kiện: thêm sự kiện mới = thêm một mục ở đây (id, tên, mô tả ngắn, có quà chờ, nội dung). */
   const EVENTS = [
     {id: 'christmas', name: 'Giáng Sinh ở Tiên Môn', icon: 'gift',
-      visible: () => christmasOpen(S.christmas) || sel === 'christmas',
-      sub: () => christmasOpen(S.christmas) ? `Đã treo ${S.christmas.hung} quả châu` : 'Đã khép lại',
+      visible: () => christmasVisible(S.christmas) || sel === 'christmas',
+      sub: () => S.christmas?.adminCanClaim ? 'Admin · Nhận quà thử' : christmasOpen(S.christmas) ? `Đã treo ${S.christmas.hung} quả châu` : 'Đã khép lại',
       ready: () => christmasReady(S.christmas) > 0, badge: () => `${christmasReady(S.christmas)} quà`, body: christmasHtml},
     {id: 'login', name: 'Điểm danh', icon: 'calendar',
       sub: () => { const d = S.dailyLogin; return d ? `Ngày ${d.today + 1}/7 · ${d.claimedToday ? 'đã nhận' : 'chưa nhận'}` : ''; },
@@ -64,7 +65,7 @@
   function christmasHtml() {
     const ev = S.christmas;
     const head = '<header class="ev-head"><div><small>SỰ KIỆN GIÁNG SINH 2026</small><h2>Giáng Sinh ở Tiên Môn</h2></div></header>';
-    if (!christmasOpen(ev)) {
+    if (!christmasVisible(ev)) {
       return head + '<p class="ev-empty">Sự kiện đã khép lại.</p>';
     }
     const available = ev.earned - ev.hung, stage = ev.milestones.filter(m => ev.hung >= m.points).length;
@@ -73,14 +74,14 @@
     const tree = `<div class="xm-tree" aria-hidden="true">${balls}${stage >= 3 ? '<i class="xm-star">★</i>' : ''}${stage >= 2 ? '<i class="xm-present"></i><i class="xm-present small"></i>' : ''}</div>`;
     const names = ['Thắp dây đèn', 'Quà dưới tán thông', 'Ngôi sao Giáng Sinh'];
     const cards = ev.milestones.map((m,i) => {
-      const ready = ev.hung >= m.points;
+      const ready = ev.adminCanClaim || ev.hung >= m.points;
       const action = m.claimed ? 'Đã nhận quà' : ready ? 'Nhận quà' : `Còn ${m.points - ev.hung} châu`;
       return `<li><small>${m.points} CHÂU</small><strong>${names[i]}</strong><div class="xm-loot">${m.rewards.map(r => cell(r)).join('')}</div>
         <button type="button" class="ev-sub-btn" data-xm-claim="${i}" ${off || !ready || m.claimed ? 'disabled' : ''}>${action}</button></li>`;
     }).join('');
     return head + `<section class="xm-scene xm-stage-${stage}">${tree}<div class="xm-caption"><b>${ev.hung} châu đã treo</b><span>Hạn nhận quà · hết 26/12 (giờ Việt Nam)</span></div></section>
       <section class="xm-controls"><div><strong>${available} quả châu trong tay</strong><p>${S.dailyQuest ? 'Hoàn thành mỗi nhiệm vụ ngày để nhận 1 quả châu.' : 'Hoàn thành chuỗi tân thủ để mở nhiệm vụ ngày và kiếm châu.'}</p></div>
-      ${available ? `<button class="ev-main-btn" type="button" data-xm-hang ${off ? 'disabled' : ''}>Treo ${available} châu</button>` : S.dailyQuest ? '<button class="ev-sub-btn" type="button" data-ev-sel="quest">Đến nhiệm vụ ngày</button>' : ''}</section>
+      ${available ? `<button class="ev-main-btn" type="button" data-xm-hang ${off || !christmasOpen(ev) ? 'disabled' : ''}>Treo ${available} châu</button>` : S.dailyQuest && christmasOpen(ev) ? '<button class="ev-sub-btn" type="button" data-ev-sel="quest">Đến nhiệm vụ ngày</button>' : ''}</section>
       ${warnHtml(true, ev.blocked, 'quà Noel')}<ol class="xm-rewards" aria-label="Quà trang trí cây thông">${cards}</ol>`;
   }
 
@@ -201,7 +202,7 @@
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.evSel) { sel = b.dataset.evSel; render(); return; }
     if (b.dataset.xmHang !== undefined || b.dataset.xmClaim !== undefined) {
-      if (!christmasOpen(S.christmas)) { render(); button(); return; }
+      if (!(b.dataset.xmHang !== undefined ? christmasOpen(S.christmas) : christmasVisible(S.christmas))) { render(); button(); return; }
       b.disabled = true;
       await act(b.dataset.xmHang !== undefined ? 'christmas/hang' : `christmas/claim?i=${b.dataset.xmClaim}`);
       $('pane-event').querySelector('.ev-body').dataset.h = '';
