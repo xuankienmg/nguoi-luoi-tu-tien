@@ -1,23 +1,22 @@
-## 🎄 Sắp ra mắt · Giáng Sinh ở Tiên Môn
+## 🎄 Người Lười Tu Tiên 0.17.0 — Giáng Sinh ở Tiên Môn!
 
-Từ **09/12 đến hết 26/12/2026** theo giờ Việt Nam, tuyết rơi trên màn hình chính và cây thông đã sẵn sàng để đạo hữu trang trí. Hoàn thành mỗi nhiệm vụ ngày để nhận **1 quả châu**, rồi vào **Sự kiện → Giáng Sinh ở Tiên Môn** để treo lên cây.
+Đạo hữu ơi, tuyết đã rơi trên Tiên Môn: làm nhiệm vụ ngày, treo châu lên cây thông và mở lì xì nhận linh thạch tới 100 triệu mỗi bao. Cập nhật Launcher và vào game thôi! 👇
 
-- **3 châu** · Dây đèn sáng lên, đạo hữu nhận **2 bao lì xì Giáng Sinh**.
-- **5 châu** · Nhận **3 bao lì xì**, **3 Hồi Thiên Phù**, **1 Trứng Linh thú Thượng Cổ** và **1 Rương Tinh Thạch cấp 9**.
-- **10 châu** · Nhận **5 bao lì xì**, **20 Cực phẩm linh thạch**, **3 Trứng Linh thú Thượng Cổ** và **3 Rương Tinh Thạch cấp 10**.
+### 🎄 Sự kiện Giáng Sinh ở Tiên Môn
+- Diễn ra từ **09/12 đến hết 26/12/2026** (giờ Việt Nam). Màn hình chính có **tuyết rơi** và **cây thông Noel**.
+- Hoàn thành mỗi **nhiệm vụ ngày** để nhận **1 quả châu**, rồi vào **Sự kiện → Giáng Sinh ở Tiên Môn** để treo lên cây.
+- Mỗi mốc châu kèm theo phần quà của rương nhiệm vụ ngày tương ứng:
 
-Mỗi rương cho chọn **1 viên Tinh Thạch** đúng cấp của rương khi mở trong **Hành trang**.
+| Mốc | Quà Giáng Sinh |
+|---|---|
+| **3 châu** | Dây đèn sáng lên, **2 Lì xì Giáng Sinh** |
+| **5 châu** | **3 Lì xì**, **3 Hồi Thiên Phù**, **1 Thượng Cổ Thú Đản**, **1 Rương Tinh Thạch cấp 9** |
+| **10 châu** | **5 Lì xì**, **20 Cực phẩm linh thạch**, **3 Thượng Cổ Thú Đản**, **3 Rương Tinh Thạch cấp 10** |
 
-🧧 Chọn **Mở lì xì** trong **Hành trang** để nhận ngẫu nhiên **từ 1 triệu đến 100 triệu linh thạch mỗi bao**. Mỗi lần mở đều có thông báo số linh thạch thực nhận.
-
-## 🛠️ Người Lười Tu Tiên 0.16.2 — Online trở lại!
-
-Đạo hữu ơi, máy chủ đã chuyển nhà sang địa chỉ mới, bản vá này giúp bản tải về kết nối lại được. Cập nhật Launcher và vào game thôi! 👇
-
-### 🛠️ Sửa lỗi
-- Sửa lỗi bản tải về **không kết nối được máy chủ** (không đăng nhập được, Thiên bảng / Chợ / Lôi đài báo lỗi): game giờ kết nối tới máy chủ mới **nguoiluoitutien.fun**. Dữ liệu nhân vật vẫn còn nguyên.
-- Bản web chơi tại **https://nguoiluoitutien.fun**.
+### 🎒 Hành trang
+- **Rương Tinh Thạch cấp 9 / cấp 10**: khi mở, đạo hữu **tự chọn 1 viên Tinh Thạch** đúng cấp của rương.
+- 🧧 **Lì xì Giáng Sinh**: bấm **Mở lì xì** để nhận ngẫu nhiên **từ 1 triệu đến 100 triệu linh thạch mỗi bao**, mỗi lần mở đều báo số linh thạch thực nhận.
 
 Hẹn gặp đạo hữu trên Thiên bảng! ⚔️
 
-#NguoiLuoiTuTien #TuTien #GameIdle #CapNhat0162
+#NguoiLuoiTuTien #TuTien #GameIdle #CapNhat0170
