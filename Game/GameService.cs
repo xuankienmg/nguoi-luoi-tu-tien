@@ -264,7 +264,7 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
                 Math.Max(0, (long)(p.DebuffUntil - DateTime.UtcNow).TotalMilliseconds), BreakPreview(p)),
             logs.Take(LogShow).ToList(), Player.AdminEnabled ? p.Admin : "", Player.AdminEnabled ? ChestOdds(p) : [],   // tỉ lệ rương chỉ hiện ở admin mode: bản phát hành khỏi tính + gửi ~11 KB mỗi lần đồng bộ
             p.PillBonus, CurrentSkin(p), p.SpinHistory, EquipmentEffects.Calculate(p), StatSources(p), CombatLimits(p), PetStateFor(p), SpinDailyFor(p), SpinDailyFor(p, pet: true), CultivationManuals.Unlocked(p), CultivationManuals.Active(p),
-            UnlockedSkins(p).ToArray(), CurrentGender(p), EventStateFor(p), CultivationManuals.ProgressAll(p), GemData.BuildState(p), StarterChoiceFor(p), Alchemy.State(p), SupportPills.State(p, DateTime.UtcNow), KyDuyenStateFor(p), p.Speed2, p.Speed2On, BoNguyenState(p), DailyLoginStateFor(p), NewbieQuestStateFor(p), DailyQuestStateFor(p), SwarmStateFor(p), ForgeStateFor(p), BiCanhStateFor(p), PermanentPillData.State(p), DongPhuStateFor(p));
+            UnlockedSkins(p).ToArray(), CurrentGender(p), EventStateFor(p), CultivationManuals.ProgressAll(p), GemData.BuildState(p), StarterChoiceFor(p), Alchemy.State(p), SupportPills.State(p, DateTime.UtcNow), KyDuyenStateFor(p), p.Speed2, p.Speed2On, BoNguyenState(p), DailyLoginStateFor(p), NewbieQuestStateFor(p), DailyQuestStateFor(p), SwarmStateFor(p), ForgeStateFor(p), BiCanhStateFor(p), PermanentPillData.State(p), DongPhuStateFor(p), ChristmasStateAt(p, EventNow));
     }
 
     /// <summary>Tỉ lệ phần thưởng khi mở từng loại rương, tính đúng như OpenOne (dùng cho chế độ admin).</summary>
@@ -378,7 +378,7 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
 
     /// <summary>Dùng vật phẩm: rương thì mở (kèm kết quả cho thông báo), còn lại như Use.</summary>
     /// <param name="n">Số rương / đan tu vi dùng một lần; 0 = tối đa. Đan dừng khi đầy tu vi.</param>
-    public (string msg, string kind, CraftResultDto? craft) UseItem(Player p, string itemId, int n = 1, Random? random = null)
+    public (string msg, string kind, CraftResultDto? craft) UseItem(Player p, string itemId, int n = 1, Random? random = null, string? choice = null)
     {
         if (PassiveBooks.SkillOf(itemId) is { } bookSkill)
         {
@@ -406,6 +406,17 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
             return (message, kind, null);
         }
         if (GameData.ItemById.TryGetValue(itemId, out var d) && d.Type == "chest") return OpenChests(p, d, n, random);
+        if (itemId == ChristmasEvent.Envelope)
+        {
+            if (p.Count(itemId) < 1) throw new GameException("Hành trang đã hết lì xì.");
+            var amount = (random ?? Random.Shared).Next(1_000_000, 100_000_001);
+            p.Add(itemId, -1);
+            p.Add("linh_thach", amount);
+            var (message, kind) = Log(p, $"Mở lì xì Giáng Sinh: nhận {amount:N0} linh thạch.", "gold");
+            return (message, kind, new CraftResultDto("chest:li_xi", new("linh_thach", amount), [new(itemId, 1)]));
+        }
+        if (ChristmasEvent.GemChestLevel(itemId) is > 0 and var level)
+            return OpenChristmasGemChest(p, itemId, level, choice);
         if (d?.Type == "eventchest") return OpenEventChest(p, d, n);
         if (d?.Type == "skin") { var (sm, sk) = OpenSkinChest(p, itemId); return (sm, sk, null); }
         if (d?.Type == "egg")
@@ -1755,6 +1766,9 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
         fresh.LoginDay = p.LoginDay; fresh.LoginStep = p.LoginStep;   // tu lại không nhận lại quà đăng nhập hôm nay
         fresh.DqDay = p.DqDay; fresh.DqCounts = p.DqCounts; fresh.DqClaimed = p.DqClaimed;   // tu lại giữ nhiệm vụ ngày/tuần
         fresh.DqWeek = p.DqWeek; fresh.DqWeekPoints = p.DqWeekPoints; fresh.DqWeekClaimed = p.DqWeekClaimed;
+        fresh.Christmas2026Earned = p.Christmas2026Earned;
+        fresh.Christmas2026Hung = p.Christmas2026Hung;
+        fresh.Christmas2026Claimed = p.Christmas2026Claimed;
         fresh.PermanentPills = p.PermanentPills;   // hạn mức trọn đời gắn với Id, tán công không cho dùng lại đan
         fresh.BiCanhState = BiCanhData.KeepDaily(p.BiCanhState);   // tu lại không được thêm lượt Thái Hư hôm nay
         fresh.LbSecret = p.LbSecret;   // giữ khóa bảng xếp hạng để ghi đè đúng dòng cũ

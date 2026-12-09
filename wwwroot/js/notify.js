@@ -13,8 +13,9 @@ function showCraft(c){
   el.classList.remove('brief');
   const used = c.inputs.map(u => `<span>${ITEM[u.item] ? itemImg(u.item) : ''}−${fmt(u.qty)} ${ITEM[u.item]?.name || u.item}</span>`).join('');
   const outs = c.outputs?.length ? c.outputs : [c.output];          // mở nhiều rương: nhiều món nhận được
-  const got = outs.map(o => `<b class="rc-${ITEM[o.item]?.rarity}">${ITEM[o.item]?.name || o.item}</b> × ${fmt(o.qty)}`).join(' · ');
-  el.innerHTML = `<span class="ct-ic">${itemImg(c.output.item)}</span><span class="ct-t">Mở rương</span>
+  const envelope = c.recipe === 'chest:li_xi';
+  const got = outs.map(o => `<b class="rc-${ITEM[o.item]?.rarity}">${ITEM[o.item]?.name || o.item}</b> × ${envelope ? o.qty.toLocaleString('vi-VN') : fmt(o.qty)}`).join(' · ');
+  el.innerHTML = `<span class="ct-ic">${itemImg(c.output.item)}</span><span class="ct-t">${envelope ? 'Mở lì xì Giáng Sinh' : 'Mở rương'}</span>
     <span class="ct-o">Nhận ${got}</span><span class="ct-u">${used}</span>`;
   const ms = outs.length > 1 ? 2400 : 1400;                         // mở rương: thông báo ngắn (hay mở liên tục)
   el.classList.toggle('fast', outs.length === 1);

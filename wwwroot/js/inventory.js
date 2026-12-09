@@ -689,6 +689,30 @@ let ivStats = false;
 /** Điện thoại (bản web ≤ 620px, khớp css/mobile.css): không có rê chuột → chạm ô mở bảng thao tác dưới đáy. */
 /** Vật phẩm có thao tác "dùng hết" (Ctrl + chuột phải trên PC, nút riêng trên điện thoại): use/<id>?n=0. */
 const canUseAll = it => !!it && (it.type === 'chest' || !!it.useQiSeconds || it.id === 'ngo_dao_dan' || it.kind === 'Đan vĩnh viễn');
+const isGemChoiceChest = it => it?.type === 'eventchest' && it.gemLevel > 0;
+
+function chooseChestGem(chest) {
+  const dialog = document.createElement('dialog');
+  const options = Object.values(ITEM).filter(it => it.type === 'gem' && it.gemLevel === chest.gemLevel);
+  dialog.innerHTML = `<form method="dialog">
+    <label>Chọn Tinh Thạch cấp ${chest.gemLevel}
+      <select name="gem" required><option value="">Chọn loại</option>
+        ${options.map(it => `<option value="${it.id}">${it.name}</option>`).join('')}
+      </select>
+    </label>
+    <button type="submit" value="open">Mở rương</button>
+    <button type="submit" value="cancel" formnovalidate>Hủy</button>
+  </form>`;
+  dialog.setAttribute('aria-label', chest.name);
+  dialog.addEventListener('close', () => {
+    const choice = dialog.querySelector('select').value;
+    if (dialog.returnValue === 'open' && choice)
+      act('use/' + chest.id + '?choice=' + encodeURIComponent(choice));
+    dialog.remove();
+  }, {once: true});
+  document.body.append(dialog);
+  dialog.showModal();
+}
 let ivSheetKey = '';   // món đang hiện trong bảng thao tác điện thoại (để biết lần vẽ lại này có phải mở mới)
 const IV_MOBILE = window.matchMedia?.('(max-width: 620px)');
 const ivMobile = () => MODE === 'full' && !!IV_MOBILE?.matches;
@@ -699,7 +723,7 @@ function invSheetHtml(){
   const bag = invSel.src === 'bag', acts = [];
   const sellArmed = sellArm && Date.now() - sellArm < 3000, dropArmed = dropArm && Date.now() - dropArm < 3000;
   if (bag && it.slot) acts.push(canWear(it) ? ivBtn('equip', 'Mặc', 'gold wide') : `<button type="button" class="iv-act gold wide" disabled>Cần cảnh giới ${DATA.realms[it.minRealm || 0]?.name || ''}</button>`);
-  if (bag && canUse(it)) acts.push(ivBtn('use', it.type === 'chest' ? 'Mở' : 'Dùng', 'gold wide'));
+  if (bag && canUse(it)) acts.push(ivBtn('use', it.id === 'li_xi_giang_sinh' ? 'Mở lì xì' : it.type === 'chest' || isGemChoiceChest(it) ? 'Mở' : 'Dùng', 'gold wide'));
   if (bag && canUseAll(it) && bagCount(invSel.k) > 1)   // điện thoại không có Ctrl + chuột phải
     acts.push(ivBtn('useall', it.type === 'chest' ? `Mở hết (${fmt(bagCount(invSel.k))})` : it.useQiSeconds ? 'Dùng đến đầy tu vi' : `Dùng hết (${fmt(bagCount(invSel.k))})`, 'gold wide'));
   if (!bag) acts.push(ivBtn('unequip', 'Tháo xuống', 'wide'));
@@ -907,7 +931,10 @@ function invDo(action){
   const sel = invSel ? ITEM[invSel.k] : null;
   if (action === 'equip' && invSel?.src === 'bag' && sel?.slot) act('equip/' + invSel.k + '?copy=' + (invSel.copy ?? 0));
   else if (action === 'unequip' && invSel?.src === 'slot') act('unequip/' + invSel.slot);
-  else if (action === 'use' && invSel?.src === 'bag' && canUse(sel)) act('use/' + invSel.k);
+  else if (action === 'use' && invSel?.src === 'bag' && canUse(sel)) {
+    if (isGemChoiceChest(sel)) chooseChestGem(sel);
+    else act('use/' + invSel.k);
+  }
   else if (action === 'useall' && invSel?.src === 'bag' && canUseAll(sel)) act('use/' + invSel.k + '?n=0');
   else if (action === 'drop' && invSel?.src === 'bag'){
     if (Date.now() - dropArm < 3000){ dropArm = 0; act('drop/' + invSel.k + '?copy=' + (invSel.copy ?? 0)); }

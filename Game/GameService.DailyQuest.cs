@@ -60,7 +60,11 @@ public partial class GameService
         var after = Math.Min(t.Need, before + n);
         c[ev] = after;
         DqSave(p, c);
-        if (after >= t.Need) p.DqWeekPoints = Math.Min(DailyQuestData.MaxWeekly, p.DqWeekPoints + t.Points);
+        if (after >= t.Need)
+        {
+            p.DqWeekPoints = Math.Min(DailyQuestData.MaxWeekly, p.DqWeekPoints + t.Points);
+            if (ChristmasEvent.ActiveAt(now)) p.Christmas2026Earned++;
+        }
     }
 
     public (string, string) ClaimDailyChest(Player p, int index) => ClaimDqChestAt(p, index, false, EventNow);

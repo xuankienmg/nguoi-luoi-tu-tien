@@ -1,0 +1,75 @@
+/* Quả châu sơn son và dây kim tuyến treo ở góc mái, phía sau HUD. */
+.noel-eaves { display: none; }
+.noel-season .noel-eaves {
+  display: block;
+  position: absolute;
+  top: -19px;
+  right: -7px;
+  width: clamp(95px, 20%, 185px);
+  height: 39px;
+  border-bottom: 3px double #e7c76e;
+  border-radius: 0 0 54% 48%;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+.noel-eaves i {
+  position: absolute;
+  bottom: -20px;
+  left: 19%;
+  width: 13px;
+  height: 15px;
+  border-radius: 48%;
+  border: 1px solid #b9804d;
+  background: radial-gradient(circle at 32% 27%, #fff1be 0 6%, #d45247 17%, #932d39 55%, #50262e);
+  box-shadow: 0 2px 5px #20160f80;
+}
+.noel-eaves i::before {
+  content: '';
+  position: absolute;
+  height: 9px;
+  width: 1px;
+  background: #dabd7e;
+  left: 50%;
+  bottom: 100%;
+}
+.noel-eaves i:nth-child(2) {
+  left: 48%;
+  bottom: -26px;
+  background: radial-gradient(circle at 32% 27%, #fff9d4, #e9c16a 24%, #96622c 78%);
+}
+.noel-eaves i:nth-child(3) { left: 78%; bottom: -17px; }
+.noel-season .stage-wrap::before {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  right: 8px;
+  z-index: 1;
+  height: clamp(56px, 21%, 115px);
+  aspect-ratio: 3/4;
+  background: url('../img/events/noel-fir.png') center bottom / contain no-repeat;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px #142d36);
+}
+
+.noel-season .stage-wrap::after,
+.noel-season .xm-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle at 17px 24px, #f4ffffcc 1px, transparent 2px),
+    radial-gradient(circle at 61px 9px, #d8efff99 1px, transparent 2px);
+  background-size: 93px 107px, 147px 153px;
+  animation: noel-snow 9s linear infinite;
+}
+@keyframes noel-snow {
+  to { background-position: 93px 214px, 0 153px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .noel-season .stage-wrap::after, .noel-season .xm-scene::before { animation: none; }
+}
+.noel-season .strip-head, .noel-season .altar .actions {
+  background: linear-gradient(105deg, #183a32aa, #18282a44 44%, #57272888);
+  box-shadow: inset 0 -1px #bc965766;
+}
+.noel-season #btnLogin { border-color: #c99c57; background-color: #573032; }

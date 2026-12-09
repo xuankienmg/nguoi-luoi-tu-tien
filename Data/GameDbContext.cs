@@ -289,6 +289,8 @@ public static class SchemaUpgrade
             ("NewbieQuestCount", "INTEGER NOT NULL DEFAULT 0"),
             ("DqDay", "TEXT NOT NULL DEFAULT ''"), ("DqCounts", "TEXT NOT NULL DEFAULT ''"), ("DqClaimed", "INTEGER NOT NULL DEFAULT 0"),
             ("DqWeek", "TEXT NOT NULL DEFAULT ''"), ("DqWeekPoints", "INTEGER NOT NULL DEFAULT 0"), ("DqWeekClaimed", "INTEGER NOT NULL DEFAULT 0"),
+            ("Christmas2026Earned", "INTEGER NOT NULL DEFAULT 0"), ("Christmas2026Hung", "INTEGER NOT NULL DEFAULT 0"),
+            ("Christmas2026Claimed", "INTEGER NOT NULL DEFAULT 0"),
         })
         {
             cmd.CommandText = $"SELECT COUNT(*) FROM pragma_table_info('Players') WHERE name = '{col}'";

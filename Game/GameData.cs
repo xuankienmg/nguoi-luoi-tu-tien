@@ -177,6 +177,12 @@ public static partial class GameData
         // vé Linh Thú: đổi bằng linh thạch ở Luyện chế → Vòng quay → Quay Linh Thú, mỗi vé quay vòng 5 ô nhận 1 Thú Đản (GameService.PetSpin)
         new ItemDef("ve_linh_thu", "Vé Linh Thú", "ticket", "#a77be0", "Thẻ ngọc tím khắc ngũ sắc Thú Đản, truyền linh lực vào là vòng quay Linh Thú tự chuyển.", Rarity: "epic", Kind: "Vé quay",
             Use: "Dùng ở Luyện chế → Vòng quay → Quay Linh Thú: mỗi vé quay 1 lần, nhận 1 Thú Đản Phàm → Thiên."),
+        new ItemDef(ChristmasEvent.GemChest9, "Rương Tinh Thạch cấp 9", "eventchest", "#ffd700",
+            "Chọn một loại Tinh Thạch cấp 9 khi mở.", Icon: "img/events/gem-chest-9.png", Rarity: "dao", Kind: "Rương sự kiện", GemLevel: 9),
+        new ItemDef(ChristmasEvent.GemChest10, "Rương Tinh Thạch cấp 10", "eventchest", "#e0ffff",
+            "Chọn một loại Tinh Thạch cấp 10 khi mở.", Icon: "img/events/gem-chest-10.png", Rarity: "supreme", Kind: "Rương sự kiện", GemLevel: 10),
+        new ItemDef(ChristmasEvent.Envelope, "Lì xì Giáng Sinh", "eventchest", "#dc5452",
+            "Mở từng bao để nhận ngẫu nhiên từ 1 triệu đến 100 triệu linh thạch.", Icon: "img/events/li-xi.svg", Rarity: "legendary", Kind: "Lì xì"),
         // thẻ đổi tên: mua ở Chợ → Tạp Hóa bà Dĩm, mỗi lần đổi đạo hiệu tiêu 1 thẻ (GameService.Rename)
         new ItemDef(RenameCard, "Thẻ đổi tên", "ticket", "#6fd3c0", "Thẻ ngọc khắc trống, truyền linh lực và niệm đạo hiệu mới là danh xưng tự đổi.",
             Icon: "img/items/the_doi_ten.png", Rarity: "rare", Kind: "Thẻ",
