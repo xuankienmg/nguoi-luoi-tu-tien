@@ -378,7 +378,7 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
 
     /// <summary>Dùng vật phẩm: rương thì mở (kèm kết quả cho thông báo), còn lại như Use.</summary>
     /// <param name="n">Số rương / đan tu vi dùng một lần; 0 = tối đa. Đan dừng khi đầy tu vi.</param>
-    public (string msg, string kind, CraftResultDto? craft) UseItem(Player p, string itemId, int n = 1, Random? random = null)
+    public (string msg, string kind, CraftResultDto? craft) UseItem(Player p, string itemId, int n = 1, Random? random = null, string? choice = null)
     {
         if (PassiveBooks.SkillOf(itemId) is { } bookSkill)
         {
@@ -415,6 +415,8 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
             var (message, kind) = Log(p, $"Mở lì xì Giáng Sinh: nhận {amount:N0} linh thạch.", "gold");
             return (message, kind, new CraftResultDto("chest:li_xi", new("linh_thach", amount), [new(itemId, 1)]));
         }
+        if (ChristmasEvent.GemChestLevel(itemId) is > 0 and var level)
+            return OpenChristmasGemChest(p, itemId, level, choice);
         if (d?.Type == "eventchest") return OpenEventChest(p, d, n);
         if (d?.Type == "skin") { var (sm, sk) = OpenSkinChest(p, itemId); return (sm, sk, null); }
         if (d?.Type == "egg")

@@ -249,8 +249,8 @@ public static class Program
         api.MapPost("/players/{id:guid}/equip/{itemId}", (Guid id, string itemId, string? slot, int? copy, GameService game) =>
             Run(id, game, p => game.Equip(p, itemId, slot, copy ?? 0)));
 
-        api.MapPost("/players/{id:guid}/use/{itemId}", (Guid id, string itemId, int? n, GameService game) =>
-            RunCraft(id, game, p => game.UseItem(p, itemId, n ?? 1)));
+        api.MapPost("/players/{id:guid}/use/{itemId}", (Guid id, string itemId, int? n, string? choice, GameService game) =>
+            RunCraft(id, game, p => game.UseItem(p, itemId, n ?? 1, choice: choice)));
 
         api.MapPost("/players/{id:guid}/drop/{itemId}", (Guid id, string itemId, int? n, int? copy, GameService game) =>
             Run(id, game, p => game.Drop(p, itemId, n ?? 1, copy ?? 0)));

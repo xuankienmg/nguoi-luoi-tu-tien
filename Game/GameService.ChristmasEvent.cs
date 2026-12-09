@@ -4,6 +4,20 @@ namespace VanDao.Game;
 
 public partial class GameService
 {
+    private (string, string, CraftResultDto) OpenChristmasGemChest(Player p, string chest, int level, string? choice)
+    {
+        if (p.Count(chest) < 1) throw new GameException("Hành trang đã hết rương này.");
+        if (choice is null || GemData.GemLevel(choice) != level - 1)
+            throw new GameException($"Hãy chọn một Tinh Thạch cấp {level}.");
+        if (p.Count(choice) == 0 && p.Count(chest) > 1 && BagUsed(p) >= BagCap(p))
+            throw new GameException("Hành trang cần một ô trống để mở rương.");
+
+        p.Add(chest, -1);
+        p.Add(choice, 1);
+        var (message, kind) = Log(p, $"Mở rương: nhận {GameData.ItemById[choice].Name}.", "gold");
+        return (message, kind, new CraftResultDto("chest:tinh_thach", new(choice, 1), [new(chest, 1)]));
+    }
+
     public static ChristmasDto ChristmasStateAt(Player p, DateTimeOffset? at)
     {
         var milestones = ChristmasEvent.Milestones.Select((m, i) => new DailyQuestChestDto(
