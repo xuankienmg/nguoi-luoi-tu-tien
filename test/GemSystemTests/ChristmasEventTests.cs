@@ -50,11 +50,12 @@ public class ChristmasEventTests
         var stones = player.Count("linh_thach");
         game.ClaimChristmasAt(player, 0, now);
         Assert.Equal(stones, player.Count("linh_thach"));
-        Assert.Equal(1, player.Count(ChristmasEvent.Envelope));
+        Assert.Equal(2, player.Count(ChristmasEvent.Envelope));
         var (_, _, notice) = game.UseItem(player, ChristmasEvent.Envelope);
         Assert.Equal("chest:li_xi", notice!.Recipe);
         Assert.InRange(notice.Output.Qty, 1_000_000m, 100_000_000m);
         Assert.Equal(stones + notice.Output.Qty, player.Count("linh_thach"));
+        game.UseItem(player, ChristmasEvent.Envelope);
         Assert.Throws<GameException>(() => game.UseItem(player, ChristmasEvent.Envelope));
         var after = player.Count("linh_thach");
         Assert.Throws<GameException>(() => game.ClaimChristmasAt(player, 0, now));
@@ -62,12 +63,14 @@ public class ChristmasEventTests
         Assert.Throws<GameException>(() => game.ClaimChristmasAt(player, 1, Start.AddDays(18)));
         var charms = player.Count(ForgeData.Rewind);
         game.ClaimChristmasAt(player, 1, now);
+        Assert.Equal(3, player.Count(ChristmasEvent.Envelope));
         Assert.Equal(charms + 1, player.Count(ForgeData.Rewind));
         var gems = player.Count("gem_linh_lv9");
         Assert.Equal(9, GameData.ItemById["gem_linh_lv9"].GemLevel);
         var eggs = player.Count("thu_dan_thuong_co");
         game.ClaimChristmasAt(player, 2, now);
         Assert.Throws<GameException>(() => game.ClaimChristmasAt(player, 2, now));
+        Assert.Equal(8, player.Count(ChristmasEvent.Envelope));
         Assert.Equal(eggs + 1, player.Count("thu_dan_thuong_co"));
         Assert.Equal(gems + 1, player.Count("gem_linh_lv9"));
         await db.SaveChangesAsync();
