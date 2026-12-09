@@ -265,3 +265,36 @@
 .ev-q:hover{border-color:var(--ev-gold);color:var(--ev-gold)}
 button.dl-foot{border:0;cursor:pointer;width:100%}
 button.dl-foot:disabled{opacity:.5;cursor:default}
+.xm-scene {
+  position:relative; isolation:isolate; display:grid; place-items:center; min-height:255px; overflow:hidden;
+  border:1px solid #49685f; border-radius:12px;
+  background:linear-gradient(0deg,#122b2c 0%,transparent 25%,#0a243455 96%),url('../img/backgrounds/concept-courtyard-v1.webp') center 54% / cover;
+}
+.xm-scene::before {
+  content:''; position:absolute; inset:0; pointer-events:none; opacity:.75;
+  background-image:radial-gradient(ellipse at 24% 18%,#efffff 1px,transparent 2px),radial-gradient(ellipse at 76% 61%,#c6e6e7 1px,transparent 2px);
+  background-size:67px 73px,103px 91px;
+}
+.xm-tree {position:relative;width:158px;height:199px;margin-bottom:31px;filter:drop-shadow(0 4px 5px #041c1bb3)}
+.xm-tree {background:url('../img/events/noel-fir.png') center bottom / contain no-repeat}
+.xm-ball {position:absolute; width:8px; height:9px; border-radius:50%; background:radial-gradient(at 35% 25%,#ffe3c2,#c44838 48%,#7c1e21);box-shadow:0 -2px #baa46a}
+.xm-ball:nth-of-type(even) {background:radial-gradient(at 35% 25%,ivory,#ebb756 48%,#895725)}
+.xm-stage-1 .xm-ball,.xm-stage-2 .xm-ball,.xm-stage-3 .xm-ball {box-shadow:0 -2px #f5e1ad,0 0 5px 2px #ffe68ba6}
+.xm-tree::after {content:'';position:absolute;inset:20% 15% 13%;pointer-events:none}
+.xm-stage-1 .xm-tree::after,.xm-stage-2 .xm-tree::after,.xm-stage-3 .xm-tree::after {
+  background:radial-gradient(circle at 37% 33%,#ffe49d 1.5px,transparent 3px),radial-gradient(circle at 50% 40%,#ffe49d 1.5px,transparent 3px),radial-gradient(circle at 65% 41%,#ffe49d 1.5px,transparent 3px),radial-gradient(circle at 22% 69%,#ffe49d 1.5px,transparent 3px),radial-gradient(circle at 42% 76%,#ffe49d 1.5px,transparent 3px),radial-gradient(circle at 62% 78%,#ffe49d 1.5px,transparent 3px),radial-gradient(circle at 79% 74%,#ffe49d 1.5px,transparent 3px);
+  filter:drop-shadow(0 0 3px #ffa731)
+}
+.xm-star {position:absolute;left:50%;top:0;transform:translateX(-50%);font:26px/1 serif;color:#ffde7a;text-shadow:0 0 7px #edab47}
+.xm-present {position:absolute;bottom:4%;left:53%;width:26px;height:22px;background:linear-gradient(90deg,transparent 40%,#efd08a 40% 58%,transparent 58%),linear-gradient(#bd4f4c 22%,#873638 24%);box-shadow:0 2px 2px #122f27}
+.xm-present.small {width:20px;height:15px;bottom:2%;left:66%;background-color:#2e735e}
+.xm-caption {position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#ffefca;text-shadow:0 1px 3px #092623}
+.xm-caption span {display:block;font-size:12px;color:#e0eeec}
+.xm-controls {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.xm-controls p {margin:3px 0;color:var(--ev-muted)}
+.xm-rewards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:8px;padding:0;margin:0;list-style:none}
+.xm-rewards li {display:flex;align-items:flex-start;flex-direction:column;gap:5px;background:var(--ev-card);border:1px solid var(--ev-line);padding:12px;border-radius:9px}
+.xm-rewards small {font-size:11px;letter-spacing:.08em;color:var(--ev-gold)}
+.xm-loot {display:flex;flex-wrap:wrap;gap:3px;margin-bottom:auto}
+.xm-rewards button {margin-top:4px}
+.xm-rewards button:disabled {color:var(--ev-muted);cursor:default}

@@ -1,0 +1,73 @@
+using Microsoft.EntityFrameworkCore;
+using VanDao.Data;
+using VanDao.Game;
+
+namespace GemSystemTests;
+
+public class ChristmasEventTests
+{
+    private static readonly DateTimeOffset Start = new(2026, 12, 9, 0, 0, 0, TimeSpan.FromHours(7));
+
+    [Fact]
+    public void OnlyNewCompletionsDuringSeasonEarnOrnaments()
+    {
+        var player = new Player { NewbieQuestStep = NewbieQuestData.Total };
+        void Kill(DateTimeOffset when, int count) =>
+            GameService.RecordDailyAt(player, DailyQuestData.EvKill, count, when);
+
+        Kill(Start.AddTicks(-1), 50);
+        Kill(Start, 49);
+        Assert.Equal(0, player.Christmas2026Earned);
+        Kill(Start, 1);
+        Kill(Start, 50);
+        Assert.Equal(1, player.Christmas2026Earned);
+        Kill(Start.AddDays(17), 50);
+        Kill(Start.AddDays(18), 50);
+        Assert.Equal(2, player.Christmas2026Earned);
+    }
+
+    [Fact]
+    public async Task HangingClaimingAndReloadingPreserveProgress()
+    {
+        using var db = new GameDbContext(new DbContextOptionsBuilder<GameDbContext>()
+            .UseSqlite("Data Source=:memory:").Options);
+        db.Database.OpenConnection();
+        db.Database.EnsureCreated();
+        var game = new GameService(db);
+        var player = await game.CreateAsync("Giáng Sinh");
+        game.ChooseStarter(player, "hoa", PetData.StarterEgg);
+        player.NewbieQuestStep = NewbieQuestData.Total;
+        foreach (var day in Enumerable.Range(0, 5))
+            foreach (var task in DailyQuestData.Tasks.Take(2))
+                GameService.RecordDailyAt(player, task.Id, task.Need, Start.AddDays(day));
+
+        var now = Start.AddDays(4);
+        Assert.Equal(10, player.Christmas2026Earned);
+        Assert.Throws<GameException>(() => game.ClaimChristmasAt(player, 0, now));
+        Assert.Throws<GameException>(() => game.HangChristmasAt(player, null));
+        game.HangChristmasAt(player, now);
+        Assert.Equal(10, player.Christmas2026Hung);
+        var stones = player.Count("linh_thach");
+        game.ClaimChristmasAt(player, 0, now);
+        Assert.Equal(stones, player.Count("linh_thach"));
+        Assert.Equal(1, player.Count(ChristmasEvent.Envelope));
+        var (_, _, notice) = game.UseItem(player, ChristmasEvent.Envelope);
+        Assert.Equal("chest:li_xi", notice!.Recipe);
+        Assert.InRange(notice.Output.Qty, 1_000_000m, 100_000_000m);
+        Assert.Equal(stones + notice.Output.Qty, player.Count("linh_thach"));
+        Assert.Throws<GameException>(() => game.UseItem(player, ChristmasEvent.Envelope));
+        var after = player.Count("linh_thach");
+        Assert.Throws<GameException>(() => game.ClaimChristmasAt(player, 0, now));
+        Assert.Equal(after, player.Count("linh_thach"));
+        Assert.Throws<GameException>(() => game.ClaimChristmasAt(player, 1, Start.AddDays(18)));
+        var eggs = player.Count("thu_dan_thuong_co");
+        game.ClaimChristmasAt(player, 2, now);
+        Assert.Throws<GameException>(() => game.ClaimChristmasAt(player, 2, now));
+        Assert.Equal(eggs + 1, player.Count("thu_dan_thuong_co"));
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var saved = await db.Players.FindAsync(player.Id);
+        Assert.Equal(10, saved!.Christmas2026Hung);
+        Assert.Equal(5, saved.Christmas2026Claimed);
+    }
+}

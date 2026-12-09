@@ -112,6 +112,10 @@ public class Player
     public string DqWeek { get; set; } = "";
     public int DqWeekPoints { get; set; }
     public int DqWeekClaimed { get; set; }
+    /// <summary>Noel 2026: tổng châu kiếm được, tổng châu đã treo và bitmask các mốc quà đã nhận.</summary>
+    public int Christmas2026Earned { get; set; }
+    public int Christmas2026Hung { get; set; }
+    public int Christmas2026Claimed { get; set; }
     /// <summary>Tạp Hóa bà Dĩm: ngày (UTC+7) và số món hàng ngày đã mua trong ngày đó, "món:số,món:số".</summary>
     public string ShopDay { get; set; } = "";
     public string ShopBought { get; set; } = "";

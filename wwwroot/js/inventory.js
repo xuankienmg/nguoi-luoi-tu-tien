@@ -699,7 +699,7 @@ function invSheetHtml(){
   const bag = invSel.src === 'bag', acts = [];
   const sellArmed = sellArm && Date.now() - sellArm < 3000, dropArmed = dropArm && Date.now() - dropArm < 3000;
   if (bag && it.slot) acts.push(canWear(it) ? ivBtn('equip', 'Mặc', 'gold wide') : `<button type="button" class="iv-act gold wide" disabled>Cần cảnh giới ${DATA.realms[it.minRealm || 0]?.name || ''}</button>`);
-  if (bag && canUse(it)) acts.push(ivBtn('use', it.type === 'chest' ? 'Mở' : 'Dùng', 'gold wide'));
+  if (bag && canUse(it)) acts.push(ivBtn('use', it.id === 'li_xi_giang_sinh' ? 'Mở lì xì' : it.type === 'chest' ? 'Mở' : 'Dùng', 'gold wide'));
   if (bag && canUseAll(it) && bagCount(invSel.k) > 1)   // điện thoại không có Ctrl + chuột phải
     acts.push(ivBtn('useall', it.type === 'chest' ? `Mở hết (${fmt(bagCount(invSel.k))})` : it.useQiSeconds ? 'Dùng đến đầy tu vi' : `Dùng hết (${fmt(bagCount(invSel.k))})`, 'gold wide'));
   if (!bag) acts.push(ivBtn('unequip', 'Tháo xuống', 'wide'));

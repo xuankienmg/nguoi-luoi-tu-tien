@@ -1195,3 +1195,13 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
+
+START TRANSACTION;
+ALTER TABLE game."Players"
+    ADD COLUMN IF NOT EXISTS "Christmas2026Earned" integer NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS "Christmas2026Hung" integer NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS "Christmas2026Claimed" integer NOT NULL DEFAULT 0;
+INSERT INTO game."__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261209120000_OnlineChristmas2026', '8.0.11')
+ON CONFLICT ("MigrationId") DO NOTHING;
+COMMIT;
