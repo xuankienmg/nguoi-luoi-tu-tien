@@ -3,8 +3,8 @@
 Từ **09/12 đến hết 26/12/2026** theo giờ Việt Nam, tuyết rơi trên màn hình chính và cây thông đã sẵn sàng để đạo hữu trang trí. Hoàn thành mỗi nhiệm vụ ngày để nhận **1 quả châu**, rồi vào **Sự kiện → Giáng Sinh ở Tiên Môn** để treo lên cây.
 
 - **3 châu** · Dây đèn sáng lên, đạo hữu nhận **1 lì xì Giáng Sinh**.
-- **8 châu** · Hộp quà xuất hiện dưới gốc thông, đạo hữu nhận thêm **1 lì xì**.
-- **10 châu** · Ngôi sao trên ngọn cây bừng sáng! Nhận **1 lì xì** và **1 Trứng Linh thú Thượng Cổ**.
+- **8 châu** · Hộp quà xuất hiện dưới gốc thông, đạo hữu nhận **1 lì xì** và **1 Hồi Thiên Phù**.
+- **10 châu** · Ngôi sao trên ngọn cây bừng sáng! Nhận **1 lì xì**, **1 Trứng Linh thú Thượng Cổ** và **1 Tinh Thạch cấp 9** phẩm Đạo.
 
 🧧 Chọn **Mở lì xì** trong **Hành trang** để nhận ngẫu nhiên **từ 1 triệu đến 100 triệu linh thạch mỗi bao**. Mỗi lần mở đều có thông báo số linh thạch thực nhận.
 

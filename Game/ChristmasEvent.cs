@@ -10,11 +10,15 @@ public static class ChristmasEvent
     internal static readonly DailyQuestData.Chest[] Milestones =
     [
         DailyQuestData.DailyChests[0] with { Points = 3 },
-        DailyQuestData.DailyChests[2] with { Points = 8 },
+        DailyQuestData.DailyChests[2] with
+        {
+            Points = 8,
+            Items = [new(ForgeData.Rewind, 1), .. DailyQuestData.DailyChests[2].Items]
+        },
         DailyQuestData.DailyChests[4] with
         {
             Points = 10,
-            Items = [new("thu_dan_thuong_co", 1), .. DailyQuestData.DailyChests[4].Items]
+            Items = [new("thu_dan_thuong_co", 1), new("gem_linh_lv9", 1), .. DailyQuestData.DailyChests[4].Items]
         }
     ];
 

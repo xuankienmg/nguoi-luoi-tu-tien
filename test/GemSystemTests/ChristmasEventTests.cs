@@ -60,14 +60,20 @@ public class ChristmasEventTests
         Assert.Throws<GameException>(() => game.ClaimChristmasAt(player, 0, now));
         Assert.Equal(after, player.Count("linh_thach"));
         Assert.Throws<GameException>(() => game.ClaimChristmasAt(player, 1, Start.AddDays(18)));
+        var charms = player.Count(ForgeData.Rewind);
+        game.ClaimChristmasAt(player, 1, now);
+        Assert.Equal(charms + 1, player.Count(ForgeData.Rewind));
+        var gems = player.Count("gem_linh_lv9");
+        Assert.Equal(9, GameData.ItemById["gem_linh_lv9"].GemLevel);
         var eggs = player.Count("thu_dan_thuong_co");
         game.ClaimChristmasAt(player, 2, now);
         Assert.Throws<GameException>(() => game.ClaimChristmasAt(player, 2, now));
         Assert.Equal(eggs + 1, player.Count("thu_dan_thuong_co"));
+        Assert.Equal(gems + 1, player.Count("gem_linh_lv9"));
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
         var saved = await db.Players.FindAsync(player.Id);
         Assert.Equal(10, saved!.Christmas2026Hung);
-        Assert.Equal(5, saved.Christmas2026Claimed);
+        Assert.Equal(7, saved.Christmas2026Claimed);
     }
 }
