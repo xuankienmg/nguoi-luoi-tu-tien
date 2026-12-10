@@ -44,8 +44,8 @@ public static class PetData
     public static readonly double[] PetSpinWeights = { 45, 30, 17, 7, .9, .1 };
     // Calibrated against peak-stage, full same-realm Huyen gear at aptitude 90.
     // Runtime scaling depends only on realm, never on the owner's actual gear.
-    /// <summary>Hệ số chỉ số theo cảnh giới RIÊNG của linh thú (Pet.Realm), không còn theo cảnh giới chủ nhân. Độ Kiếp, Chân Tiên, Kim Tiên ×5 mỗi bậc như nhân vật.</summary>
-    public static readonly double[] RealmStatScale = { .36, .385, 1.47, 2.98, 13.3, 59.8, 299.0, 1495.0, 7475.0, 37375.0, 186875.0 };   // + Kim Tiên 11/2026
+    /// <summary>Hệ số chỉ số theo cảnh giới RIÊNG của linh thú (Pet.Realm), không còn theo cảnh giới chủ nhân. Độ Kiếp, Chân Tiên, Kim Tiên, Thái Ất ×5 mỗi bậc như nhân vật.</summary>
+    public static readonly double[] RealmStatScale = { .36, .385, 1.47, 2.98, 13.3, 59.8, 299.0, 1495.0, 7475.0, 37375.0, 186875.0, 934375.0 };   // + Kim Tiên 11/2026; + Thái Ất 12/2026 (×5)
     // Phẩm Phàm → Thiên (10/2026: giãn từ .8–1.6 để các phẩm khác nhau rõ hơn).
     public static readonly double[] RarityStatScale = { .7, 1, 1.35, 1.8, 2.4, 3.2 };
     /// <summary>Khoảng tư chất theo phẩm linh thú (Phàm → Thượng Cổ); Hồ Điệp dùng tư chất Thượng Cổ.</summary>
@@ -112,12 +112,12 @@ public static class PetData
         _ => 1,
     });
     /// <summary>Cấp tối đa khi bật admin mode (thử nghiệm); người chơi thường vẫn theo LevelCap cảnh giới.</summary>
-    public const int AdminLevelCap = 999;
+    public const int AdminLevelCap = 1089;   // 12/2026: theo trần Thái Ất
     /// <summary>Cấp tối đa theo cảnh giới của linh thú (cân bằng 11/2026: mở trần tới Kim Tiên).</summary>
-    public static int LevelCap(int realm) => new[] {90,180,270,360,450,540,630,720,810,900,999}[Math.Clamp(realm,0,MaxRealm)];   // cân bằng 11/2026: chia đều 90 cấp/cảnh giới, Kim Tiên 999 (cũ 20…200)
+    public static int LevelCap(int realm) => new[] {90,180,270,360,450,540,630,720,810,900,999,1089}[Math.Clamp(realm,0,MaxRealm)];   // 12/2026: Thái Ất 1089 (+90)   // cân bằng 11/2026: chia đều 90 cấp/cảnh giới, Kim Tiên 999 (cũ 20…200)
 
-    // ---- Đột phá cảnh giới linh thú (Luyện Khí → Kim Tiên) ----
-    public const int MaxRealm = GameData.KimTienRealm;   // Kim Tiên (11/2026)
+    // ---- Đột phá cảnh giới linh thú (Luyện Khí → Thái Ất Chân Tiên) ----
+    public const int MaxRealm = GameData.ThaiAtRealm;   // Thái Ất Chân Tiên (12/2026)
     /// <summary>Cảnh giới linh thú cũ lấy theo cảnh giới chủ nhân lúc nạp, tối đa Đại Thừa (bảng hệ số cũ chỉ có 8 bậc) để chỉ số không đổi.</summary>
     public const int LegacyMaxRealm = 7;
     /// <summary>Tỉ lệ thành công khi đột phá lên cảnh giới target (1–10): bằng đúng tỉ lệ đột phá nhân vật vào cảnh giới đó (cân bằng 11/2026: bỏ +20% ban đầu, 55% → 8%).</summary>

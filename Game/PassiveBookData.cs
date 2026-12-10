@@ -9,7 +9,7 @@ namespace VanDao.Game;
 public static class PassiveBooks
 {
     private const string Prefix = "bd:";
-    private static readonly string[] RealmNames = ["Luyện Khí", "Trúc Cơ", "Kim Đan", "Nguyên Anh", "Hóa Thần", "Luyện Hư", "Hợp Thể", "Đại Thừa", "Độ Kiếp", "Chân Tiên", "Kim Tiên"];
+    private static readonly string[] RealmNames = ["Luyện Khí", "Trúc Cơ", "Kim Đan", "Nguyên Anh", "Hóa Thần", "Luyện Hư", "Hợp Thể", "Đại Thừa", "Độ Kiếp", "Chân Tiên", "Kim Tiên", "Thái Ất Chân Tiên"];
 
     public static readonly SkillDef[] Skills =
     [
@@ -112,6 +112,22 @@ public static class PassiveBooks
             "Sát thương chiêu thức +3% mỗi cấp; Phòng thủ +5% mỗi cấp; Xuyên thấu +1.75% mỗi cấp; Máu +3% mỗi cấp.", "passive", Code: "ICE_PASSIVE_R10", SkillPct: 3, DefPct: 5, Pen: 1.75, HpPct: 3, Book: "bd_kim_tien_kim_phach_han_dao"),
         new("kim_tien_kim_phong_tieu_dao", "gio", "Kim Tiên Kim Phong Tiêu Dao", "Bị động", 11, 2, 5, 10, 0, [],
             "Tấn công +3% mỗi cấp; Sát thương chiêu thức +2.5% mỗi cấp; Bạo kích +1.5% mỗi cấp; Né tránh +1.25% mỗi cấp.", "passive", Code: "WIND_PASSIVE_R10", AtkPct: 3, SkillPct: 2.5, Crit: 1.5, Speed: 1.25, Book: "bd_kim_tien_kim_phong_tieu_dao"),
+        // Thái Ất (12/2026): bậc Kim Tiên + đúng bước Chân Tiên → Kim Tiên cùng hệ
+        new("thai_at_ngoc_diem_phan_thien", "hoa", "Thái Ất Ngọc Diễm Phần Thiên", "Bị động", 12, 2, 5, 11, 0, [],
+            "Sát thương chiêu thức +4.5% mỗi cấp; Tấn công +3.5% mỗi cấp; Xuyên thấu +2% mỗi cấp; Máu +0.5% mỗi cấp.", "passive", Code: "FIRE_PASSIVE_R11", SkillPct: 4.5, AtkPct: 3.5, Pen: 2, HpPct: 0.5, Book: "bd_thai_at_ngoc_diem_phan_thien"),
+        new("thai_at_thien_ha_quy_nguyen", "thuy", "Thái Ất Thiên Hà Quy Nguyên", "Bị động", 12, 2, 5, 11, 0, [],
+            "Máu +6.5% mỗi cấp; Sát thương chiêu thức +3% mỗi cấp; Phòng thủ +3% mỗi cấp; công quái −1.5% mỗi cấp (tổng giảm tối đa 40%).", "passive", Code: "WATER_PASSIVE_R11", HpPct: 6.5, SkillPct: 3, MonAtkDown: 1.5, DefPct: 3, Book: "bd_thai_at_thien_ha_quy_nguyen"),
+        new("thai_at_thanh_moc_truong_sinh", "moc", "Thái Ất Thanh Mộc Trường Sinh", "Bị động", 12, 2, 5, 11, 0, [],
+            "Máu +6% mỗi cấp; Sát thương chiêu thức +3% mỗi cấp; Phòng thủ +3% mỗi cấp; dưới 30% máu hồi 2% máu tối đa mỗi cấp, một lần mỗi trận, không hồi sinh.", "passive", Code: "WOOD_PASSIVE_R11", HpPct: 6, SkillPct: 3, DefPct: 3, EmergencyHealPct: 2, Book: "bd_thai_at_thanh_moc_truong_sinh"),
+        new("thai_at_ngoc_son_bat_dong", "tho", "Thái Ất Ngọc Sơn Bất Động", "Bị động", 12, 2, 5, 11, 0, [],
+            "Phòng thủ +6.5% mỗi cấp; Máu +5.5% mỗi cấp; Sát thương chiêu thức +3% mỗi cấp; Xuyên thấu +0.5% mỗi cấp.", "passive", Code: "EARTH_PASSIVE_R11", DefPct: 6.5, HpPct: 5.5, SkillPct: 3, Pen: 0.5,   // cân bằng 12/2026: giữ ngân sách hệ Thổ trong ±3%
+            Book: "bd_thai_at_ngoc_son_bat_dong"),
+        new("thai_at_cuu_thien_loi_an", "loi", "Thái Ất Cửu Thiên Lôi Ấn", "Bị động", 12, 2, 5, 11, 0, [],
+            "Tấn công +4.5% mỗi cấp; Sát thương chiêu thức +3% mỗi cấp; Bạo kích +1.75% mỗi cấp; Máu +0.5% mỗi cấp.", "passive", Code: "LIGHTNING_PASSIVE_R11", AtkPct: 4.5, SkillPct: 3, Crit: 1.75, HpPct: 0.5, Book: "bd_thai_at_cuu_thien_loi_an"),
+        new("thai_at_ngoc_phach_han_tam", "bang", "Thái Ất Ngọc Phách Hàn Tâm", "Bị động", 12, 2, 5, 11, 0, [],
+            "Sát thương chiêu thức +3.5% mỗi cấp; Phòng thủ +6% mỗi cấp; Xuyên thấu +2% mỗi cấp; Máu +3.5% mỗi cấp.", "passive", Code: "ICE_PASSIVE_R11", SkillPct: 3.5, DefPct: 6, Pen: 2, HpPct: 3.5, Book: "bd_thai_at_ngoc_phach_han_tam"),
+        new("thai_at_thanh_phong_tieu_dao", "gio", "Thái Ất Thanh Phong Tiêu Dao", "Bị động", 12, 2, 5, 11, 0, [],
+            "Tấn công +3.5% mỗi cấp; Sát thương chiêu thức +3% mỗi cấp; Bạo kích +1.75% mỗi cấp; Né tránh +1.5% mỗi cấp.", "passive", Code: "WIND_PASSIVE_R11", AtkPct: 3.5, SkillPct: 3, Crit: 1.75, Speed: 1.5, Book: "bd_thai_at_thanh_phong_tieu_dao"),
     ];
 
     private static readonly Dictionary<string, SkillDef> ByBook = Skills.Where(s => s.Book != "").ToDictionary(s => s.Book);

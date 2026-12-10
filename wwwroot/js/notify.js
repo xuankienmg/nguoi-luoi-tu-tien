@@ -56,6 +56,7 @@ async function ddBrew(k, n){
 }
 /** Đến Boss rơi nguyên liệu đột phá của cảnh giới hiện tại: chuyển sang chương của Boss đó (nếu đã mở), đủ lệnh thì vào ải Boss. */
 async function ddGoBoss(){
+  if (realm().bossItem === THAI_AT_CORE) return goThienGioiCoreBoss();
   const c = bossChapterFor(realm().bossItem), difficulty = bossDifficultyFor(realm().bossItem);
   if (c && difficulty !== (S.map.diff || 0)) {
     if (!await act(`diff/${difficulty}`)) { openTab('map'); return; }
@@ -64,6 +65,13 @@ async function ddGoBoss(){
   if (S.map.realm !== c.index) await act(`map/${c.index}`);
   const m = S.map;
   if (m.areaMax >= mapAreaCount(S.map) && ((S.inventory[m.keyItem] || 0) > 0 || adminBoss())) await act(`area/${mapAreaCount(S.map) + 1}`);
+  openTab('map');
+}
+/** Hạch Thái Ất: sang Thiên Giới, chọn tầng Boss cao nhất đã mở (từ tầng THAI_AT_CORE_FLOOR) nếu có. */
+async function goThienGioiCoreBoss(){
+  if ((S.map.diff || 0) !== ENDLESS_DIFF && !await act(`diff/${ENDLESS_DIFF}`)) { openTab('map'); return; }
+  const floor = Math.floor((S.map.areaMax || 0) / ENDLESS_BOSS_EVERY) * ENDLESS_BOSS_EVERY;
+  if (floor >= THAI_AT_CORE_FLOOR && S.map.area !== floor) await act(`area/${floor}`);
   openTab('map');
 }
 function initDan(){

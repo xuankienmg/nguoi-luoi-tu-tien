@@ -159,6 +159,8 @@ const STAGE_FX = {...FIRE_SET_FX, ...KIM_TIEN_SET_FX};
 // Chất liệu đổi theo hệ, còn va chạm lấy từ sheet nguyên hệ có sẵn.
 const ELEMENTAL_FIRE_FX = {};
 // Mọi hệ (Mộc, Thổ, Thủy, Lôi, Băng, Phong) đã có sheet riêng từ Hợp Thể → Chân Tiên nên không còn mượn sheet Hỏa đổi màu.
+// Thái Ất (12/2026): chưa có VFX riêng → chiêu chủ động Thái Ất dùng VFX Kim Tiên cùng hệ (chờ Codex: docs/plans/thai-at-art-codex.md).
+const fxSkillId = id => typeof id === "string" && id.endsWith("_thai_at_active") ? id.replace("_thai_at_active", "_kim_tien_active") : id;
 function groundTargetFxSpec(skillId){
   const [hit, visibleBounds, cell] = GROUND_TARGET_FX[skillId];
   const element = Object.hasOwn(THO_SET_FX,skillId) ? 'tho' : Object.hasOwn(WATER_SET_FX,skillId) ? 'thuy' : Object.hasOwn(LOI_SET_FX,skillId) ? 'loi' : Object.hasOwn(BANG_SET_FX,skillId) ? 'bang' : Object.hasOwn(GIO_SET_FX,skillId) ? 'gio' : 'moc';
@@ -199,9 +201,11 @@ function stageFxSpec(skillId){
 }
 /** Chiêu có sheet riêng diễn trọn lượt: không vẽ chồng hiệu ứng cũ. */
 function fireFxOwnsStage(skillId, realmIndex = 0){
+  skillId = fxSkillId(skillId);
   return Object.hasOwn(GROUND_TARGET_FX,skillId) || Object.hasOwn(STAGE_FX,skillId) || Object.hasOwn(ELEMENTAL_FIRE_FX,skillId);
 }
 function fireFxSpec(skillId, realmIndex = 0){
+  skillId = fxSkillId(skillId);
   const stageFx = stageFxSpec(skillId); if (stageFx) return stageFx;
   const realmFx = realmIndex === 4 ? HOA_THAN_FX[skillId] : realmIndex === 5 ? LUYEN_HU_FX[skillId] : null;
   if (realmFx){
@@ -221,6 +225,7 @@ function fireFxSpec(skillId, realmIndex = 0){
   return spec ? {...spec, filter:'none'} : null;
 }
 function fireFxPlan(skillId, s01, realmIndex = 0){
+  skillId = fxSkillId(skillId);
   const spec = fireFxSpec(skillId, realmIndex);
   if (!spec || !Number.isFinite(s01) || s01 < 0 || s01 >= .75) return null;
   const phase = spec.phases.findIndex(p => s01 >= p[0] && s01 < p[1]);
@@ -243,6 +248,7 @@ const ULTIMATE_IMPACT_SECONDS={};
 for (const [id, fx] of Object.entries(STAGE_FX)) ULTIMATE_IMPACT_SECONDS[id] = fx[5]/1000*ULTIMATE_CAST_SECONDS/((fx[8] ?? 90)/30);
 for (const [id, [hit]] of Object.entries(GROUND_TARGET_FX)) ULTIMATE_IMPACT_SECONDS[id] = hit/30*ULTIMATE_CAST_SECONDS/2;
 for (const [id, {sourceId}] of Object.entries(ELEMENTAL_FIRE_FX)) ULTIMATE_IMPACT_SECONDS[id] = ULTIMATE_IMPACT_SECONDS[sourceId];
+for (const id of Object.keys(ULTIMATE_IMPACT_SECONDS)) if (id.endsWith("_kim_tien_active")) ULTIMATE_IMPACT_SECONDS[id.replace("_kim_tien_active","_thai_at_active")] = ULTIMATE_IMPACT_SECONDS[id];   // Thái Ất dùng tạm VFX Kim Tiên
 /** Tuyệt kỹ: server gắn cờ `ultimate`; id có sheet riêng vẫn nhận ra khi dữ liệu cũ thiếu cờ. */
 function battleCastIsUltimate(c){ return !!c?.ultimate || ULTIMATE_IMPACT_SECONDS[c?.skill]!==undefined; }
 /** Wall-clock timing for ultimate turns. Logical impact remains at s=.45. */
@@ -294,6 +300,7 @@ function fireFxImage(src, width = 768, height = 768, cache = fireFxCache){
   return entry;
 }
 function woodRootFrame(skillId, progress, reduced){
+  skillId = fxSkillId(skillId);
   if ((!Object.hasOwn(MOC_SET_FX,skillId) && skillId !== 'moc_kim_tien_active') ||
       !Number.isFinite(progress) || progress < .10 || progress >= .70) return null;
   const cage = WOOD_ROOT_CAGE.has(skillId);
@@ -332,6 +339,7 @@ function fireFxWarm(bitmap){
   } catch { /* chỉ là làm nóng: lỗi thì để lần vẽ thật tự tải */ }
 }
 function fireFxAvailable(skillId, realmIndex = 0){
+  skillId = fxSkillId(skillId);
   const spec = fireFxSpec(skillId, realmIndex);
   const roots = woodRootFrame(skillId,.37,true);
   if (roots) woodRootImages(roots.variant);
@@ -486,6 +494,7 @@ function drawFireFx(ctx, plan, layout){
 }
 /** Pháp tướng sau lưng tu sĩ (Lôi Chân Tiên / Kim Tiên): gọi TRƯỚC khi vẽ tu sĩ. layout: casterX, casterGroundY (chân), casterHeight (cao tu sĩ vẽ ra), reducedMotion. */
 function drawFireGeneralFx(ctx, skillId, s01, realmIndex, layout){
+  skillId = fxSkillId(skillId);
   if (!Number.isFinite(s01) || s01 < 0 || s01 >= .75 || !Object.hasOwn(GENERAL_FX,skillId) || !fireFxAvailable(skillId, realmIndex)) return false;
   const plan = fireFxPlan(skillId, s01, realmIndex), g = plan?.general;
   const {casterX, casterGroundY, casterHeight} = layout;
@@ -504,6 +513,7 @@ function drawFireGeneralFx(ctx, skillId, s01, realmIndex, layout){
 }
 /** true kể cả pha nghỉ: chặn hiệu ứng cũ bật lại ở cuối lượt. */
 function drawFireSkillFx(ctx, skillId, s01, realmIndex, layout){
+  skillId = fxSkillId(skillId);
   if (!Number.isFinite(s01) || s01 < 0 || s01 > 1 || !fireFxAvailable(skillId, realmIndex)) return false;
   const plan = fireFxPlan(skillId, s01, realmIndex);
   return plan ? drawFireFx(ctx, plan, layout) : true;

@@ -16,6 +16,9 @@ public static class EndlessData
     public const double StartScale = 1, GrowthPerFloor = 1.03;
     /// <summary>Linh thạch mỗi quái +RewardPerFloor mỗi tầng (tuyến tính, chậm hơn nhiều so với chỉ số quái → chống treo vô hạn).</summary>
     public const double RewardPerFloor = .02;
+    /// <summary>12/2026: Boss từ tầng này trở lên rơi 1 Thiên Giới Ngọc Linh Hạch (đột phá Kim Tiên → Thái Ất) mỗi lần hạ, kể cả đánh lại. Chốt 10/12/2026: giữ tầng 30 dù mô phỏng Kim Tiên đủ đồ (chưa tính linh thú, tinh thạch) thua Boss tầng 30, chỉ thắng 2/24 Boss tầng 10 — cần cày mạnh thêm.</summary>
+    public const int ThaiAtCoreFloor = 30;
+    public static bool DropsThaiAtCore(int floor) => IsBoss(floor) && floor >= ThaiAtCoreFloor && floor <= MaxFloor;
 
     public static int ClampFloor(int floor) => Math.Clamp(floor, 1, MaxFloor);
     public static bool IsBoss(int floor) => floor >= 1 && floor % BossEvery == 0;

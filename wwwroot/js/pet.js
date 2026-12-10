@@ -111,7 +111,7 @@
       ? `<svg class="pet-element-aura ${i ? 'pet-aura-right' : 'pet-aura-left'}" data-element="${el}" viewBox="0 0 48 88" aria-hidden="true" focusable="false"><g>${portraitElementPaths[el]}</g></svg>`
       : '').join('');
   }
-  const REALMS = ['Luyện Khí','Trúc Cơ','Kim Đan','Nguyên Anh','Hóa Thần','Luyện Hư','Hợp Thể','Đại Thừa','Độ Kiếp','Chân Tiên','Kim Tiên'];
+  const REALMS = ['Luyện Khí','Trúc Cơ','Kim Đan','Nguyên Anh','Hóa Thần','Luyện Hư','Hợp Thể','Đại Thừa','Độ Kiếp','Chân Tiên','Kim Tiên','Thái Ất Chân Tiên'];
   const realmAfter = p => REALMS[Math.min(REALMS.length - 1, num(p.realm) + 1)];
   function detail(p) {
     if (!p) return `<div class="pet-empty">${paw}<h3>Chưa có linh thú</h3><p>Nhận Thú Đản từ rương Boss hoặc Quay Linh Thú, rồi đặt vào ổ ấp.</p>${button('Đến ổ ấp', 'tab:hatch', false, 'pet-primary')}</div>`;

@@ -34,7 +34,7 @@ const chatOpen = () => !!(document.querySelector('.altar')?.classList.contains('
 const chatWatching = () => CHAT.tab === 'chat' && chatOpen();
 const chatTime = iso => { const d = new Date(iso); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
 /** Mỗi cảnh giới một màu nhãn (chat.css .rc0–.rc9); cảnh giới mới ngoài bảng dùng màu cao nhất. */
-const chatRealmClass = realm => 'rc' + Math.max(0, Math.min(9, realm | 0));
+const chatRealmClass = realm => 'rc' + Math.max(0, Math.min(11, realm | 0));   // 12/2026: tới Thái Ất (trước kẹt ở 9 nên Kim Tiên chưa dùng .rc10)
 
 const announcementSeen = new Map();
 const announcementQueue = [];

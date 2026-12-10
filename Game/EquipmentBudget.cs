@@ -4,12 +4,12 @@ namespace VanDao.Game;
 /// đã giảm chỉ số trang bị; không áp GearAtkHpMult/GearDefMult lần nữa.</summary>
 public static class EquipmentBudget
 {
-    public static readonly int[] Basic = { 100, 125, 155, 190, 240, 300, 380, 480, 600, 750, 940 };   // phẩm 11 Kim Tiên = 100 × QualityMult (9,4)
-    public static readonly int[] Utility = { 100, 110, 120, 130, 145, 160, 175, 190, 210, 230, 250 };
-    private static readonly (int Atk, int Def, int Hp)[] Baseline =
+    public static readonly int[] Basic = { 100, 125, 155, 190, 240, 300, 380, 480, 600, 750, 940, 1175 };   // phẩm 12 Thái Ất = 100 × 11,75 (12/2026)   // phẩm 11 Kim Tiên = 100 × QualityMult (9,4)
+    public static readonly int[] Utility = { 100, 110, 120, 130, 145, 160, 175, 190, 210, 230, 250, 270 };
+    private static readonly (long Atk, long Def, long Hp)[] Baseline =
     {
         (13, 12, 115), (53, 54, 499), (267, 266, 2499),
-        (1334, 1334, 12495), (6668, 6669, 62475), (33338, 33343, 312375), (166690, 166715, 1561875), (833450, 833575, 7809375), (4167250, 4167875, 39046875), (20836250, 20839375, 195234375), (104181250, 104196875, 976171875)   /* Kim Tiên ×5 (11/2026) */
+        (1334, 1334, 12495), (6668, 6669, 62475), (33338, 33343, 312375), (166690, 166715, 1561875), (833450, 833575, 7809375), (4167250, 4167875, 39046875), (20836250, 20839375, 195234375), (104181250, 104196875, 976171875)   /* Kim Tiên ×5 (11/2026) */, (520906250, 520984375, 4880859375)   /* Thái Ất ×5 (12/2026) */
     };
 
     public static string Profile(ItemDef item) => item.Slot switch
@@ -44,8 +44,8 @@ public static class EquipmentBudget
             _ => throw new InvalidOperationException("Thiếu hồ sơ trang bị")
         };
         var baseline = Baseline[item.MinRealm];
-        int Stat(double share, double coefficient) => share == 0 ? 0
-            : Math.Max(1, (int)Math.Round(Basic[quality] * p.B * share * coefficient, MidpointRounding.AwayFromZero));
+        long Stat(double share, double coefficient) => share == 0 ? 0
+            : Math.Max(1L, (long)Math.Round(Basic[quality] * p.B * share * coefficient, MidpointRounding.AwayFromZero));
         double Percent(double value) => Math.Round(value * Utility[quality] / 100, 1, MidpointRounding.AwayFromZero);
         // One specialty per slot; realm and quality scale ratings exactly once.
         var rating = Percent(10 * (item.MinRealm + 1));
