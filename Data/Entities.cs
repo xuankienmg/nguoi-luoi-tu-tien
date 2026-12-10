@@ -116,6 +116,9 @@ public class Player
     public int Christmas2026Earned { get; set; }
     public int Christmas2026Hung { get; set; }
     public int Christmas2026Claimed { get; set; }
+    public int Christmas2026DailyEarned { get; set; }
+    public int Christmas2026DailyHung { get; set; }
+    public int Christmas2026DailyClaimed { get; set; }
     /// <summary>Tạp Hóa bà Dĩm: ngày (UTC+7) và số món hàng ngày đã mua trong ngày đó, "món:số,món:số".</summary>
     public string ShopDay { get; set; } = "";
     public string ShopBought { get; set; } = "";

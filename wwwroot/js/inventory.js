@@ -15,6 +15,7 @@ const RARITY = {
   dao:       {n:'Đạo',         c:'#FFD700', v:204800},
   supreme:   {n:'Huyền Tiên', c:'#E0FFFF', v:819200},
   kimtien:   {n:'Kim Tiên',   c:'#D7B8FF', v:3276800},
+  thaiat:    {n:'Thái Ất',    c:'#A493FF', v:13107200},   // phẩm 12 (12/2026)
 };
 // Pet-only quality: non-enumerable so the gear/spin quality slots stay unchanged.
 Object.defineProperty(RARITY,'ancient',{value:{n:'Thượng Cổ',c:'#d7d4ff',v:0},enumerable:false});
@@ -423,6 +424,19 @@ function drawInventoryIdle(g, image, shape, t, reduced){
   g.restore();
 }
 /** Trận pháp Hành trang: 10 bậc theo cảnh giới, quay thuận chiều kim đồng hồ sau nhân vật. */
+/** Trận Thái Ất: hoa văn trận Chân Tiên đổi sắc theo dải cầu vồng xoay tròn (giữ độ sáng nét), vẽ một lần rồi dùng lại. */
+let THAI_AT_FORMATION=null;
+function thaiAtFormation(image){
+  if(THAI_AT_FORMATION?.src===image)return THAI_AT_FORMATION.canvas;
+  const c=Object.assign(document.createElement('canvas'),{width:286,height:286}),x=c.getContext('2d');
+  x.filter='brightness(1.1) contrast(1.2)';x.drawImage(image,0,0,286,286);x.filter='none';
+  x.globalCompositeOperation='color';   // giữ độ sáng hoa văn, chỉ đổi sắc theo dải cầu vồng
+  const rb=x.createConicGradient?x.createConicGradient(0,143,143):x.createLinearGradient(0,0,286,286);
+  ['#ff6fa8','#ffb35c','#fff27a','#72f5b0','#5cd6ff','#8f7dff','#e47bff','#ff6fa8'].forEach((col,i,a)=>rb.addColorStop(i/(a.length-1),col));
+  x.fillStyle=rb;x.fillRect(0,0,286,286);
+  x.globalCompositeOperation='destination-in';x.drawImage(image,0,0,286,286);   // trả lại độ trong của ảnh trận
+  THAI_AT_FORMATION={src:image,canvas:c};return c;
+}
 function drawInventoryFormation(g, realmIdx, time, reduced=false){
   const tier=Math.max(0,Math.min(9,Math.floor(Number(realmIdx)||0)))+1;
   const image=skImg(`img/fx/inventory-formations-v1/tier-${String(tier).padStart(2,'0')}.png`);
@@ -436,6 +450,10 @@ function drawInventoryFormation(g, realmIdx, time, reduced=false){
     g.translate(160,154);
     // Canvas angles increase clockwise; one complete revolution every 40 seconds.
     g.rotate((seconds%40)*Math.PI*2/40);
+    if(Math.floor(Number(realmIdx)||0)>=11){   // Thái Ất (12/2026): chưa có trận riêng → trận Chân Tiên phủ cầu vồng trên nền tinh vân tím
+      g.globalAlpha=.9;g.drawImage(thaiAtFormation(image),-143,-143,286,286);
+      return true;
+    }
     g.globalAlpha=.78;
     g.drawImage(image,-143,-143,286,286);
     return true;
@@ -692,20 +710,26 @@ const canUseAll = it => !!it && (it.type === 'chest' || !!it.useQiSeconds || it.
 const isGemChoiceChest = it => it?.type === 'eventchest' && it.gemLevel > 0;
 
 function chooseChestGem(chest) {
+  if ($('ivGemChoice')) return;
   const dialog = document.createElement('dialog');
+  dialog.id = 'ivGemChoice';
+  dialog.className = 'iv-gem-choice';
   const options = Object.values(ITEM).filter(it => it.type === 'gem' && it.gemLevel === chest.gemLevel);
   dialog.innerHTML = `<form method="dialog">
-    <label>Chọn Tinh Thạch cấp ${chest.gemLevel}
-      <select name="gem" required><option value="">Chọn loại</option>
-        ${options.map(it => `<option value="${it.id}">${it.name}</option>`).join('')}
-      </select>
-    </label>
-    <button type="submit" value="open">Mở rương</button>
-    <button type="submit" value="cancel" formnovalidate>Hủy</button>
+    <header>${itemImg(chest.id)}<h2 id="ivGemChoiceTitle">${chest.name}</h2></header>
+    <fieldset><legend>Chọn 1 Tinh Thạch</legend><div class="iv-gem-options">
+      ${options.map(it => `<label>
+        <input type="radio" name="gem" value="${it.id}" required>
+        <span class="iv-gem-option r-${it.rarity}">${itemImg(it.id)}<span>${it.name.replace(/ · Cấp \d+$/, '')}</span></span>
+      </label>`).join('')}
+    </div></fieldset>
+    <footer><button type="submit" value="cancel" formnovalidate>Hủy</button>
+      <button type="submit" value="open" disabled>Mở rương</button></footer>
   </form>`;
-  dialog.setAttribute('aria-label', chest.name);
+  dialog.setAttribute('aria-labelledby', 'ivGemChoiceTitle');
+  dialog.addEventListener('change', () => { dialog.querySelector('[value="open"]').disabled = false; });
   dialog.addEventListener('close', () => {
-    const choice = dialog.querySelector('select').value;
+    const choice = dialog.querySelector('input:checked')?.value;
     if (dialog.returnValue === 'open' && choice)
       act('use/' + chest.id + '?choice=' + encodeURIComponent(choice));
     dialog.remove();

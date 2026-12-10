@@ -1,6 +1,8 @@
 /* Painted combat environments with a small animated lava light layer. */
 const conceptBackdrop = new Image();
 conceptBackdrop.src = 'img/backgrounds/concept-courtyard-v1.webp';
+const noelBackdrop = new Image();
+noelBackdrop.src = 'img/backgrounds/concept-courtyard-noel.png';
 const hellBackdrop = new Image();
 hellBackdrop.src = 'img/backgrounds/hell-fire-v1.webp';
 const hellLavaGlow = new Image();
@@ -112,11 +114,14 @@ function drawConceptBackdrop(context,width,height,diff=0){
   } else if (hell && backdropImageReady(hellBackdrop)){
     drawHellFireBackdrop(context,width,height);
   } else {
-    const iw=conceptBackdrop.naturalWidth,ih=conceptBackdrop.naturalHeight,k=Math.max(width/iw,height/ih);
-    context.drawImage(conceptBackdrop,(width-iw*k)/2,(height-ih*k)/2,iw*k,ih*k);
+    const noel = !hell && document.body.classList.contains('noel-season');
+    const backdrop = noel && backdropImageReady(noelBackdrop) ? noelBackdrop : conceptBackdrop;
+    const iw=backdrop.naturalWidth,ih=backdrop.naturalHeight,k=Math.max(width/iw,height/ih);
+    const x=(width-iw*k)/2,y=(height-ih*k)/2;
+    context.drawImage(backdrop,x,y,iw*k,ih*k);
     context.fillStyle=hell?'rgba(75,16,11,.48)':'rgba(3,14,21,.13)';
     context.fillRect(0,0,width,height);
-    if (!hell) drawCourtyardLeaves(context,width,height);
+    if (!hell && !noel) drawCourtyardLeaves(context,width,height);
   }
   context.restore();
   return true;

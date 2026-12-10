@@ -28,7 +28,9 @@
 .rc8{--rc:#ff7a6b}  /* Độ Kiếp: lôi hỏa đỏ */
 .rc9{--rc:#fff1b8}  /* Chân Tiên: tiên quang */
 .rc10{--rc:#ffcf40}  /* Kim Tiên: kim quang */
+.rc11{--rc:#a493ff}  /* Thái Ất Chân Tiên: tinh vân + cầu vồng */
 .chat-name[class*=rc]{color:var(--rc)}
+.chat-name.rc11{background:linear-gradient(90deg,#ff6fa8,#ffb35c,#fff27a,#72f5b0,#5cd6ff,#8f7dff,#e47bff);-webkit-background-clip:text;background-clip:text;color:transparent}   /* Thái Ất: tên cầu vồng */
 .chat-form{position:relative;display:flex;gap:6px}
 .chat-form[hidden]{display:none}
 .chat-form input{flex:1;min-width:0;height:36px;box-sizing:border-box;padding:0 10px;border:1px solid #3a4b4f;border-radius:4px;background:var(--ink);color:var(--paper);font:inherit;font-size:13px}

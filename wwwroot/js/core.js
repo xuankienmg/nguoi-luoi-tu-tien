@@ -87,7 +87,10 @@ const bossChapterTag = item => { const c = bossChapterFor(item), d = bossDifficu
 /** Tên Boss rơi nguyên liệu item (Địa Ngục 2 có Boss riêng, khác Boss chương thường). */
 const bossNameFor = item => { const c = bossChapterFor(item); return c?.hell2BossItem === item ? c.hell2Boss : c?.boss; };
 /** Dòng gợi ý sau khi lên đại cảnh giới ri: Boss giữ nguyên liệu cho lần đột phá kế. */
+/** 12/2026: hạch đột phá Thái Ất rơi từ Boss Thiên Giới (không thuộc chương nào), xem EndlessData.ThaiAtCoreFloor. */
+const THAI_AT_CORE = 'thien_gioi_ngoc_linh_hach', THAI_AT_CORE_FLOOR = 30;
 const bossChapterHint = ri => { const r = DATA.realms[ri], c = r && bossChapterFor(r.bossItem);
+  if (r?.bossItem === THAI_AT_CORE) return `Đột phá kế cần ${ITEM[r.bossItem].name}: Boss Thiên Giới từ tầng ${THAI_AT_CORE_FLOOR}`;
   return c ? `Đột phá kế cần ${ITEM[r.bossItem].name}: Boss ${bossNameFor(r.bossItem)}${bossChapterTag(r.bossItem)}` : ''; };
 // Tu vi dự đoán phía client giữa hai lần đồng bộ; server mới là nguồn chính xác
 const qiNow = () => Math.min(S.qiReq, S.qi + S.rate * (performance.now() - recvAt) / 1000);

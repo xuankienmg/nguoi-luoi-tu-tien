@@ -185,6 +185,15 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
     public static bool IsCurrency(string? itemId) => itemId is "linh_thach" or VipCurrency;
 
     /// <summary>Thêm vật phẩm rơi vào túi nếu còn chỗ; trả về số lượng thực nhận.</summary>
+    /// <summary>Thiên Giới (đã thắng tầng area): Boss tầng ≥ EndlessData.ThaiAtCoreFloor rơi 1 hạch đột phá Thái Ất mỗi lần hạ, kể cả đánh lại
+    /// (thất bại đột phá mất hạch nên không chỉ rơi lần đầu). Trả số hạch bỏ lại vì hành trang đầy.</summary>
+    public static int GrantThaiAtCore(Player p, int area, Dictionary<string, int> loot)
+    {
+        if (!EndlessData.DropsThaiAtCore(area)) return 0;
+        var got = TryAddLoot(p, GameData.ThaiAtCore, 1);
+        if (got > 0) loot[GameData.ThaiAtCore] = loot.GetValueOrDefault(GameData.ThaiAtCore) + got;
+        return 1 - got;
+    }
     private static int TryAddLoot(Player p, string itemId, int n)
     {
         if (GemData.IsGemOrStone(itemId) || IsCurrency(itemId))
@@ -725,7 +734,7 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
         var next = peak ? NextRealm(p) ?? throw new GameException("Đã đạt cảnh giới cao nhất.") : r;
         var target = peak ? next.Name : $"{r.Name} {r.Stages[p.Stage + 1]}";
         if (!Alchemy.Has(p, cost)) throw new GameException(cost.TryGetValue(r.BossItem, out var need) && p.Count(r.BossItem) < need
-            ? $"Thiếu {GameData.ItemById[r.BossItem].Name} ({p.Count(r.BossItem)}/{need}): đánh bại Boss {(GameData.ChapterDropping(r.BossItem)?.Boss.Name ?? r.Boss.Name)} (chương {(GameData.ChapterDropping(r.BossItem)?.Index ?? p.Realm) + 1}{(GameData.BossItemDifficulty(r.BossItem) > 0 ? " · " + GameData.DiffNames[GameData.BossItemDifficulty(r.BossItem)] : "")}) để nhận."
+            ? $"Thiếu {GameData.ItemById[r.BossItem].Name} ({p.Count(r.BossItem)}/{need}): " + (r.BossItem == GameData.ThaiAtCore ? $"đánh bại Boss Thiên Giới từ tầng {EndlessData.ThaiAtCoreFloor} trở lên để nhận." : $"đánh bại Boss {(GameData.ChapterDropping(r.BossItem)?.Boss.Name ?? r.Boss.Name)} (chương {(GameData.ChapterDropping(r.BossItem)?.Index ?? p.Realm) + 1}{(GameData.BossItemDifficulty(r.BossItem) > 0 ? " · " + GameData.DiffNames[GameData.BossItemDifficulty(r.BossItem)] : "")}) để nhận.")
             : "Thiếu vật liệu.");
         var now = DateTime.UtcNow;
         if (p.Cheat("break")) { p.DebuffUntil = p.BreakCooldownUntil = DateTime.MinValue; }   // admin: bỏ điều tức
@@ -1664,7 +1673,9 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
                     MonsterElements.Of(w.Image), ElementCounter.Edge(heroElement, MonsterElements.Of(w.Image))); }).ToList(),
                 ws.Any(w => w.Tier == "elite"),a==GameData.BossAreaFor(p.Diff)?
                     PetLoot.BossMaterials(c.Index,p.Diff).Select(d=>new DropInfoDto(d.Item,d.Min,d.Max,d.Chance,false)).ToList():
-                    PetLoot.StageOdds(c,p.Diff,a),
+                    GameData.IsEndless(p.Diff) && EndlessData.DropsThaiAtCore(a)
+                        ? [.. PetLoot.StageOdds(c,p.Diff,a), new DropInfoDto(GameData.ThaiAtCore, 1, 1, 1, false)]   // hạch Thái Ất: mỗi lần hạ Boss
+                        : PetLoot.StageOdds(c,p.Diff,a),
                 GameData.IsEndless(p.Diff) && EndlessData.IsBoss(a)
                     ? PetLoot.BossMaterials(c.Index, p.Diff).Select(d => new DropInfoDto(d.Item, d.Min, d.Max, d.Chance, false))
                         .Prepend(new DropInfoDto(GameData.ChestId(GameData.BossChest, p.Diff), GameData.DiffBossChests[p.Diff], GameData.DiffBossChests[p.Diff], 1, false)).ToList()
@@ -1769,6 +1780,9 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
         fresh.Christmas2026Earned = p.Christmas2026Earned;
         fresh.Christmas2026Hung = p.Christmas2026Hung;
         fresh.Christmas2026Claimed = p.Christmas2026Claimed;
+        fresh.Christmas2026DailyEarned = p.Christmas2026DailyEarned;
+        fresh.Christmas2026DailyHung = p.Christmas2026DailyHung;
+        fresh.Christmas2026DailyClaimed = p.Christmas2026DailyClaimed;
         fresh.PermanentPills = p.PermanentPills;   // hạn mức trọn đời gắn với Id, tán công không cho dùng lại đan
         fresh.BiCanhState = BiCanhData.KeepDaily(p.BiCanhState);   // tu lại không được thêm lượt Thái Hư hôm nay
         fresh.LbSecret = p.LbSecret;   // giữ khóa bảng xếp hạng để ghi đè đúng dòng cũ
@@ -2044,6 +2058,7 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
                     special = $"Đánh bại Boss {battle.Monster} ở tầng {area}!{(nChest > 0 ? $" Nhận {GameData.ItemById[bossChest].Name}." : " Hành trang đầy, bỏ lại Rương Boss.")}";
                     specialKind = "gold";
                 }
+                if (endlessRun) lost += GrantThaiAtCore(p, area, loot);   // 12/2026: hạch Thái Ất mỗi lần hạ Boss tầng ≥ 30
                 // thắng ở ải cao nhất → mở và tiến sang ải kế
                 if (dif == 0 && p.Chapter == p.ChapterMax && area == p.AreaMax && p.AreaMax < GameData.AreasFor(p.Diff)) { p.AreaMax++; if (!stay) p.Area = p.AreaMax; }
                 else if (dif > 0 && area == MapAreaMax(p) && area < GameData.AreasFor(p.Diff)) { SetDiffProg(p, dif, p.Chapter, area + 1); p.Area = area + 1; }
@@ -2235,7 +2250,7 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
         decimal Sum(Func<ItemDef, int> f) => items.Sum(i => (decimal)f(i));
         var forge = ForgeData.Levels(p);                                         // Lò Rèn: % theo cấp của ô
         double ForgeMult(string slot) => ForgeData.BonusMult(forge, slot);                              // Linh Văn Khắc: % chỉ số rèn ×1,1
-        decimal SumF(Func<ItemDef, int> f) => items.Sum(i => f(i) * (1 + (decimal)(ForgeData.BonusPct(forge.GetValueOrDefault(i.Slot!)) * ForgeMult(i.Slot!)) / 100));
+        decimal SumF(Func<ItemDef, long> f) => items.Sum(i => f(i) * (1 + (decimal)(ForgeData.BonusPct(forge.GetValueOrDefault(i.Slot!)) * ForgeMult(i.Slot!)) / 100));
         double SumD(Func<ItemDef, double> f) => items.Sum(f);
         var baseSpeed = GameData.BaseSpeed[Math.Min(p.Realm, GameData.BaseSpeed.Length - 1)];
         bool On(string id) => p.Realm >= GameData.ExtraStats.First(x => x.Id == id).MinRealm;

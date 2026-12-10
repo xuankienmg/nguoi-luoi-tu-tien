@@ -34,7 +34,7 @@
 #pane-inv .iv2 .iv-col{gap:7px;justify-content:space-between}
 #pane-inv .iv2 .iv-slot{width:52px;height:52px;border-radius:9px;border-width:1px}
 /* phẩm Đạo/Chí Tôn (inventory.css) và trứng Thượng Cổ (pet.css) giữ nền 2 lớp (padding-box + conic border-box) để còn viền chạy */
-#pane-inv .iv2 .iv-slot:not(.r-dao,.r-supreme,.r-kimtien){background:radial-gradient(circle at 50% 40%,var(--rbg,#1d2628) 0%,#0b100e 95%)}
+#pane-inv .iv2 .iv-slot:not(.r-dao,.r-supreme,.r-kimtien,.r-thaiat){background:radial-gradient(circle at 50% 40%,var(--rbg,#1d2628) 0%,#0b100e 95%)}
 #pane-inv .iv2 .iv-slot img{width:42px;height:42px;filter:drop-shadow(0 2px 3px #000a)}
 #pane-inv .iv2 .iv-slot.empty,#pane-inv .iv2 .iv-slot.locked{border:1px dashed #35574b;background:var(--v2-box);color:#7f958b}
 #pane-inv .iv2 .iv-slot .nm{font-size:10px;font-weight:600}
@@ -125,7 +125,7 @@
 #pane-inv .iv2 .iv-bagbody>.iv-grid{flex:1 1 0;min-width:0}
 #pane-inv .iv2 .iv-grid{background:none;border:0;gap:3px}   /* khớp BAG_GAP trong fitBagGrid() */
 #pane-inv .iv2 .iv-cell{border-width:1px;border-radius:8px}
-#pane-inv .iv2 .iv-cell:not(.r-dao,.r-supreme,.r-kimtien,.r-ancient){background:radial-gradient(circle at 50% 40%,var(--rbg,#1d2628) 0%,#0b100e 95%)}
+#pane-inv .iv2 .iv-cell:not(.r-dao,.r-supreme,.r-kimtien,.r-thaiat,.r-ancient){background:radial-gradient(circle at 50% 40%,var(--rbg,#1d2628) 0%,#0b100e 95%)}
 #pane-inv .iv2 .iv-cell.empty{background:#0b1310;border-color:#1c2e28}
 #pane-inv .iv2 .iv-cell.sel{outline:2px solid var(--v2-gold);outline-offset:1px;box-shadow:0 0 10px #e3c27a99}
 #pane-inv .iv2 .iv-cell.msel{outline:2px solid #e07b5f;outline-offset:-1px}
@@ -181,3 +181,53 @@
 
 /* Permanent pills: lifetime usage and safe bulk actions. */
 .permanent-pill{margin:12px 0;padding:12px;border:1px solid #a68b4966;border-radius:8px;background:#25251b55}.permanent-pill p{line-height:1.6;margin:0 0 8px}.permanent-pill progress{display:block;width:100%;height:8px;accent-color:#d4b566;margin-bottom:10px}.permanent-pill button{padding:7px 10px;cursor:pointer}.permanent-pill button:disabled{opacity:.45;cursor:default}.permanent-totals{margin:8px 0}
+.iv-gem-choice {
+  width: min(520px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  box-sizing: border-box;
+  padding: clamp(12px, 3vw, 22px);
+  border: 1px solid #4d6d5e;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #172b24, #0d1714 75%);
+  color: #dce6e1;
+  box-shadow: 0 18px 48px #000a;
+  font: 13px var(--f-body);
+}
+.iv-gem-choice::backdrop { background: #060e0bd0; }
+.iv-gem-choice header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.iv-gem-choice h2 { margin: 0; color: #e3c27a; font: 700 24px var(--f-display); }
+.iv-gem-choice header img { width: 44px; height: 44px; object-fit: contain; }
+.iv-gem-choice fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.iv-gem-choice legend { padding: 0 0 8px; color: #bfd1c7; }
+.iv-gem-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 91px), 1fr)); gap: 8px; }
+.iv-gem-options label { position: relative; cursor: pointer; }
+.iv-gem-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.iv-gem-option {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 72px;
+  padding: 4px;
+  border: 1px solid #35574b;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 30%, var(--rbg, #273c33), #101a16 80%);
+  font-size: 11px;
+  text-align: center;
+}
+.iv-gem-option img { width: 34px; height: 34px; object-fit: contain; }
+.iv-gem-options input:checked + .iv-gem-option { outline: 2px solid #e3c27a; outline-offset: -2px; }
+.iv-gem-options input:focus-visible + .iv-gem-option { outline: 2px solid #f8e3a8; outline-offset: 2px; }
+.iv-gem-choice footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.iv-gem-choice footer button {
+  min-height: 36px;
+  padding: 0 15px;
+  border: 1px solid #35574b;
+  border-radius: 8px;
+  background: #15251f;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.iv-gem-choice footer [value="open"] { background: #e3c27a; border-color: #e3c27a; color: #231a0c; font-weight: 700; }
+.iv-gem-choice footer button:disabled { opacity: .45; cursor: default; }

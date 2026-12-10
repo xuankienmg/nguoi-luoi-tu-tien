@@ -50,6 +50,7 @@ public static class HerbExpansion
         ["pha_chuong_dan_8"] = ("hon_nguyen_linh_chung", 4),
         ["pha_chuong_dan_9"] = ("hon_nguyen_linh_chung", 4),
         [GameData.KimTienPill] = ("hon_nguyen_linh_chung", 8), ["pha_chuong_dan_10"] = ("hon_nguyen_linh_chung", 8),   // Kim Tiên 11/2026
+        [GameData.ThaiAtPill] = ("hon_nguyen_linh_chung", 16), ["pha_chuong_dan_11"] = ("hon_nguyen_linh_chung", 16),   // Thái Ất 12/2026
         // Phụ liệu cùng giai đoạn; Bổ Nguyên Thượng dùng Linh Cốt Chi cùng vùng Thiên Niên / Cửu Diệp.
         ["bo_nguyen_dan_ha"] = ("bach_diep_thao", 2), ["bo_nguyen_dan_trung"] = ("thuy_lo_diep", 2), ["bo_nguyen_dan_thuong"] = ("linh_cot_chi", 1),
         ["pha_chuong_dan_0"] = ("nguyet_lo_hoa", 1), ["pha_chuong_dan_1"] = ("thuy_lo_diep", 1),

@@ -34,6 +34,7 @@ const BT_PAL = {
   do_kiep:   {ring:'#674293', rune:'#d8b4ff', glow:'#a879ed', mote:'#eee0ff'},
   chan_tien: {ring:'#a78c45', rune:'#fff1ba', glow:'#f7d980', mote:'#d5fff3'},
   kim_tien:  {ring:'#b8902a', rune:'#ffe27a', glow:'#ffcc33', mote:'#fff6d0'},     // kim quang bất hủ (11/2026)
+  thai_at:   {ring:'#4a35c8', rune:'#ffd6f0', glow:'#a493ff', mote:'#9fe8ff'},     // tinh vân vũ trụ + cầu vồng (12/2026)
   luyen_khi: {ring:'#4f7a86', rune:'#7fb8c0', glow:'#5f8e96', mote:'#9fc6cc'},     // lam đậm, xám, lam xỉn
   truc_co:   {ring:'#3f8fb0', rune:'#7fe3e0', glow:'#5fd0e0', mote:'#e6fbff'},     // lam sâu, lam ngọc, bạch ngọc
   kim_dan:   {ring:'#8a7a40', rune:'#f2d27a', glow:'#e6c46a', mote:'#fff3c8'},
@@ -43,9 +44,9 @@ const BT_PAL = {
   hop_the:   {ring:'#b05a2a', rune:'#ffc890', glow:'#ff9a5a', mote:'#fff0e0'},     // đỏ cam, khí huyết hợp nhất
   dai_thua:  {ring:'#b08a2a', rune:'#ffe6a0', glow:'#ffd86a', mote:'#fffbe8'},     // kim quang, đạo vận viên mãn
 };
-/** 11 cảnh giới ở cột trái: tên Việt + tên Anh (bản thiết kế). Cảnh giới chưa có trong DATA hiện khóa. */
+/** 12 cảnh giới ở cột trái: tên Việt + tên Anh (bản thiết kế). Cảnh giới chưa có trong DATA hiện khóa. */
 const BT_REALMS = [['Luyện Khí','Qi Refining'],['Trúc Cơ','Foundation Establishment'],['Kim Đan','Golden Core'],['Nguyên Anh','Nascent Soul'],['Hóa Thần','Spirit Severing'],
-  ['Luyện Hư','Void Refining'],['Hợp Thể','Body Integration'],['Đại Thừa','Mahayana'],['Độ Kiếp','Tribulation Transcendence'],['Chân Tiên','True Immortal'],['Kim Tiên','Golden Immortal']];
+  ['Luyện Hư','Void Refining'],['Hợp Thể','Body Integration'],['Đại Thừa','Mahayana'],['Độ Kiếp','Tribulation Transcendence'],['Chân Tiên','True Immortal'],['Kim Tiên','Golden Immortal'],['Thái Ất Chân Tiên','Taiyi True Immortal']];
 const BT_IC = {qi:'img/bt/icon_tuvi.png', body:'img/bt/icon_the.png', stone:'img/bt/icon_linhthach.png', pill:'img/bt/icon_dan.png'};
 const BT_SVG = {   // biểu tượng nét vàng cho mục "Sau khi đột phá"
   up:   '<path d="M12 3l6 7h-4v6h-4v-6H6z"/><path d="M5 20h14"/>',

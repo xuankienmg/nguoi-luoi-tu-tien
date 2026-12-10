@@ -339,7 +339,7 @@ public static class Program
         api.MapPost("/players/{id:guid}/daily-quest/claim", (Guid id, int? i, GameService game) => Run(id, game, p => game.ClaimDailyChest(p, i ?? -1)));
         api.MapPost("/players/{id:guid}/weekly-quest/claim", (Guid id, int? i, GameService game) => Run(id, game, p => game.ClaimWeeklyChest(p, i ?? -1)));
         api.MapPost("/players/{id:guid}/christmas/hang", (Guid id, GameService game) => Run(id, game, game.HangChristmas));
-        api.MapPost("/players/{id:guid}/christmas/claim", (Guid id, int? i, GameService game) => Run(id, game, p => game.ClaimChristmas(p, i ?? -1)));
+        api.MapPost("/players/{id:guid}/christmas/claim", (Guid id, int? i, bool? snow, GameService game) => Run(id, game, p => game.ClaimChristmas(p, i ?? -1, snow == true)));
         // kỳ duyên Thiên Thư: c = 0 (lối thứ nhất) / 1 (lối thứ hai), mỗi khung giờ một lần
         api.MapPost("/players/{id:guid}/kyduyen", (Guid id, int? c, GameService game) => Run(id, game, p => game.ResolveKyDuyen(p, c ?? -1)));
         api.MapPost("/players/{id:guid}/pet/{petId:guid}/feed", (Guid id, Guid petId, int? n, GameService game) => Run(id, game, p => game.Feed(p, petId, n ?? 1)));

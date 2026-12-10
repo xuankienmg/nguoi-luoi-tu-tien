@@ -73,7 +73,7 @@ public class AlchemyMaterialSourceTests
             ["bo_nguyen_dan_ha"] = 0, ["bo_nguyen_dan_trung"] = 1, ["bo_nguyen_dan_thuong"] = 4,
             ["tu_khi_dan"] = 0, ["truc_co_dan"] = 0, ["ngung_kim_dan"] = 1,
             ["ket_anh_dan"] = 2, ["hoa_than_dan"] = 4, ["luyen_hu_dan"] = 6,
-            ["hop_the_dan"] = 8, ["dai_thua_dan"] = 8, ["do_kiep_dan"] = 8, ["chan_tien_dan"] = 8, ["kim_tien_dan"] = 8,
+            ["hop_the_dan"] = 8, ["dai_thua_dan"] = 8, ["do_kiep_dan"] = 8, ["chan_tien_dan"] = 8, ["kim_tien_dan"] = 8, ["thai_at_dan"] = 8,
             ["linh_thu_dan"] = 0, ["hoa_hinh_dan"] = 4, ["than_thu_huyet"] = 4,
             ["tay_tuy_dan"] = 0, ["ngo_dao_dan"] = 4,
             // đan hỗ trợ: cùng linh thảo với đan tiến giai cùng phẩm cấp
@@ -84,7 +84,7 @@ public class AlchemyMaterialSourceTests
             ["thien_luc_dan"] = 1, ["huyet_nguyen_dan"] = 0, ["kim_cuong_dan"] = 2, ["pha_quan_dan"] = 2, ["bao_nguyen_dan"] = 2,
             ["tat_phong_dan"] = 2, ["vo_anh_dan"] = 2, ["thien_nhan_dan"] = 1, ["pha_giap_dan"] = 2, ["phe_huyet_dan"] = 2
         };
-        var breakthroughChapters = new[] { 0, 1, 2, 4, 6, 8, 8, 8, 8, 8, 8 };
+        var breakthroughChapters = new[] { 0, 1, 2, 4, 6, 8, 8, 8, 8, 8, 8, 8 };
         for (var realm = 0; realm < breakthroughChapters.Length; realm++)
             milestones[GameData.BreakPillId(realm)] = breakthroughChapters[realm];
         foreach (var recipe in GameData.Brews)

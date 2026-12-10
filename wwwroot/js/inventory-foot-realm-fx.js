@@ -10,7 +10,8 @@ const INVENTORY_FOOT_REALMS = [
   {name:'Đại Thừa',effect:'Kim liên đại đạo',color:'#ebc75b',light:'#fff5ce'},
   {name:'Độ Kiếp',effect:'Tử điện lôi trận',color:'#b48bff',light:'#e8edff'},
   {name:'Chân Tiên',effect:'Chu thiên tinh đồ',color:'#f0d38a',light:'#b9f6ed'},
-  {name:'Kim Tiên',effect:'Kim thân bất hủ',color:'#ffcc40',light:'#fff3c4'}
+  {name:'Kim Tiên',effect:'Kim thân bất hủ',color:'#ffcc40',light:'#fff3c4'},
+  {name:'Thái Ất Chân Tiên',effect:'Tinh hà thất sắc',color:'#a493ff',light:'#9fe8ff'}
 ];
 
 /* Hoa văn chỉ xoay theo thời gian (Luyện Khí / Độ Kiếp có thêm nhịp sáng), nhưng vẽ trực tiếp tốn ~100 nét có shadowBlur + 'screen'

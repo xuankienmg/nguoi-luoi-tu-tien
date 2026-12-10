@@ -57,7 +57,7 @@ public class KimTienBreakthroughTests : IDisposable
     }
 
     [Fact]
-    public async Task KimTienStagesAdvanceThenTheFinalRealmRefusesFurtherBreak()
+    public async Task KimTienStagesAdvanceThenBreakNeedsThaiAtCore()
     {
         var (game, p) = await At(Kt, 0);
         for (var s = 0; s < GameData.Realms[Kt].Stages.Length - 1; s++)
@@ -69,7 +69,7 @@ public class KimTienBreakthroughTests : IDisposable
         }
         p.Qi = GameData.Realms[Kt].QiReq(p.Stage);
         var ex = Assert.Throws<GameException>(() => game.Advance(p, new Roll(0)));
-        Assert.Contains("cao nhất", ex.Message);
+        Assert.Contains("Thiên Giới Ngọc Linh Hạch", ex.Message);   // 12/2026: Kim Tiên không còn là cảnh cuối
         Assert.Equal(Kt, p.Realm);
     }
 

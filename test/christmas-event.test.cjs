@@ -71,6 +71,21 @@ test('panel routes hang and claim to game actions and points empty hands to dail
   assert.deepEqual(calls,['christmas/hang','christmas/claim?i=1']);
 });
 
+test('snowflake milestones have their own progress and claim route', async () => {
+  const {ev, body, calls, render, click} = setup();
+  ev.snowflakes = 3;
+  ev.snowMilestones = ev.milestones.map(m => ({...m}));
+  render();
+  assert.match(body.innerHTML, /xm-snow-count">❄ 3 Bông Tuyết đã thu thập/);
+  assert.match(body.innerHTML, /data-xm-claim="0" data-xm-snow\s*>Nhận quà/);
+  await click({xmClaim: '0', xmSnow: ''});
+  assert.deepEqual(calls, ['christmas/claim?i=0&snow=true']);
+  ev.snowflakes = 0;
+  ev.adminCanClaim = true;
+  render();
+  assert.match(body.innerHTML, /data-xm-claim="0" data-xm-snow disabled>Còn 3 Bông Tuyết/);
+});
+
 test('expiry closes open panel, clears badge and synchronizes once', async () => {
   const {ev, body, nav, calls, click, timers, context, render} = setup();
   ev.endsAt = 1;

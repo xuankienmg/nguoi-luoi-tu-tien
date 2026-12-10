@@ -821,6 +821,15 @@ namespace VanDao.Online.Migrations
                     b.Property<int>("Christmas2026Hung")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Christmas2026DailyClaimed")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Christmas2026DailyEarned")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Christmas2026DailyHung")
+                        .HasColumnType("integer");
+
                     b.Property<int>("DqWeekClaimed")
                         .HasColumnType("integer");
 

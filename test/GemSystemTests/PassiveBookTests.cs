@@ -32,7 +32,7 @@ public class PassiveBookTests
             Assert.DoesNotContain(GameService.ShopDailyPool, d => d.Id == book.Id);
             Assert.True(GameData.ItemById.ContainsKey(book.Id));
         }
-        Assert.Equal(42, PassiveBooks.Items.Length);   // 7 hệ × 6 cảnh giới (Luyện Hư → Kim Tiên)
+        Assert.Equal(49, PassiveBooks.Items.Length);   // 7 hệ × 7 cảnh giới (Luyện Hư → Thái Ất)
     }
 
     [Fact]

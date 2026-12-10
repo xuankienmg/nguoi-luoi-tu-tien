@@ -11,8 +11,8 @@ public record AlchemyDto(int Rank, string Name, int Exp, int RankExp, int NextEx
 /// Đột phá luôn dùng viên phẩm cao nhất trong túi trước; Trung +5, Thượng +10 điểm % tỉ lệ (lấy trung bình số viên dùng).</summary>
 public static class Alchemy
 {
-    public const int MaxRank = 11;   // 11/2026: 11 phẩm (Nhất → Cửu, Thiên, Thánh), Kim Tiên Đan = Thánh Phẩm
-    private static readonly string[] RankNums = { "Nhất", "Nhị", "Tam", "Tứ", "Ngũ", "Lục", "Thất", "Bát", "Cửu", "Thiên", "Thánh" };   // 11/2026: Thập → Thiên, Thập Nhất → Thánh
+    public const int MaxRank = 12;   // 12/2026: + Thần Phẩm (Thái Ất Đan) ·   // 11/2026: 11 phẩm (Nhất → Cửu, Thiên, Thánh), Kim Tiên Đan = Thánh Phẩm
+    private static readonly string[] RankNums = { "Nhất", "Nhị", "Tam", "Tứ", "Ngũ", "Lục", "Thất", "Bát", "Cửu", "Thiên", "Thánh", "Thần" };   // 11/2026: Thập → Thiên, Thập Nhất → Thánh
 
     public static string Title(int rank) => rank switch
     {
@@ -21,7 +21,8 @@ public static class Alchemy
         <= 8 => "Luyện Đan Tông Sư",
         9 => "Luyện Đan Đại Sư",
         10 => "Luyện Đan Đế Sư",
-        _ => "Luyện Đan Thánh Sư",
+        11 => "Luyện Đan Thánh Sư",
+        _ => "Luyện Đan Thần Tôn",   // 12/2026
     };
     public static string RankName(int rank) => $"{RankNums[Math.Clamp(rank, 1, MaxRank) - 1]} Phẩm - {Title(rank)}";
 
@@ -29,7 +30,7 @@ public static class Alchemy
     /// <summary>Từ cấp này trở đi, EXP cần để lên cấp tăng nhẹ dần theo HardMult.</summary>
     public const int HardRank = 5;
     /// <summary>Hệ số EXP cần khi lên cấp 5→6 · 6→7 · 7→8 · 8→9 · 9→10 · 10→11.</summary>
-    public static readonly double[] HardMult = { 1.1, 1.3, 1.5, 1.75, 2.0, 2.25 };
+    public static readonly double[] HardMult = { 1.1, 1.3, 1.5, 1.75, 2.0, 2.25, 2.5 };   // + 2,5 cho Thánh → Thần (12/2026)
     /// <summary>EXP để đi từ cấp k lên k + 1: 100 × 3^(k−1) × hệ số (×1 dưới cấp HardRank).</summary>
     public static int StepExp(int k) => (int)Math.Round(100 * Pow3(k - 1) * (k >= HardRank ? HardMult[Math.Min(k - HardRank, HardMult.Length - 1)] : 1));
     /// <summary>Tổng EXP để đạt cấp rank: dưới cấp 5 mỗi cấp cần 25 viên đan cùng bậc, từ cấp 5 tăng dần 27,5 → 50 viên.</summary>

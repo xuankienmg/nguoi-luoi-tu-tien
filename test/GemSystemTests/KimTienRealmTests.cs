@@ -11,18 +11,10 @@ public class KimTienRealmTests
     [Fact]
     public void ElevenGradesAreDefinedConsistentlyForGearAndAlchemy()
     {
-        // Mọi bảng theo phẩm phải cùng dài 11 (thiếu một bảng làm GameData không khởi tạo được).
-        Assert.Equal(11, GameData.RarityOrder.Length);
-        Assert.Equal(11, GameData.QualityName.Length);
-        Assert.Equal(11, GameData.QualityColor.Length);
-        Assert.Equal(11, GameData.QualityMult.Length);
-        Assert.Equal(10, GameData.FuseChance.Length);          // Luyện khí: 10 bước Phàm → Kim Tiên
-        Assert.Equal(11, EquipmentBudget.Basic.Length);
-        Assert.Equal(11, EquipmentBudget.Utility.Length);
-        Assert.Equal(11, Alchemy.MaxRank);
+        // Độ dài các bảng theo phẩm kiểm ở ThaiAtGradeTests (12/2026: thêm phẩm 12); ở đây giữ phẩm 11 Kim Tiên.
         Assert.Equal("Thánh Phẩm - Luyện Đan Thánh Sư", Alchemy.RankName(11));
-        Assert.Equal("kimtien", GameData.RarityOrder[^1]);
-        Assert.Equal("Kim Tiên", GameData.QualityName[^1]);
+        Assert.Equal("kimtien", GameData.RarityOrder[10]);
+        Assert.Equal("Kim Tiên", GameData.QualityName[10]);
         // phẩm 11 có đủ biến thể trang bị, mạnh hơn Huyền Tiên cùng món
         var baseItem = GameData.GearBases.First(b => b.Slot == "weapon");
         var hi = GameData.ItemById[GameData.GearId(baseItem, 10)];
@@ -39,7 +31,7 @@ public class KimTienRealmTests
     {
         // Tier > MaxRank làm UI luyện đan hiện "undefined Phẩm" và không luyện được.
         Assert.All(GameData.AllItems.Where(i => i.Tier > 0), i => Assert.InRange(i.Tier, 1, Alchemy.MaxRank));
-        Assert.Equal(Alchemy.MaxRank, GameData.ItemById[GameData.KimTienPill].Tier);   // Kim Tiên Đan = Thánh Phẩm
+        Assert.Equal(11, GameData.ItemById[GameData.KimTienPill].Tier);   // Kim Tiên Đan = Thánh Phẩm
         Assert.Equal(10, GameData.ItemById["chan_tien_dan"].Tier);
         // khung / màu đan theo phẩm: Kim Tiên Đan (kể cả Trung / Thượng phẩm) dùng phẩm 11 Kim Tiên
         foreach (var q in new[] { 0, 1, 2 })
@@ -53,12 +45,12 @@ public class KimTienRealmTests
     [Fact]
     public void RealmFollowsChanTienWithBossCoreGate()
     {
-        Assert.Equal(Kt + 1, GameData.Realms.Count);
+        Assert.True(GameData.Realms.Count > Kt + 1);   // 12/2026: Thái Ất nối sau Kim Tiên (ThaiAtRealmTests)
         var chanTien = GameData.Realms[Kt - 1];
         var kimTien = GameData.Realms[Kt];
         Assert.Equal("Kim Tiên", kimTien.Name);
         Assert.Equal(3, kimTien.Stages.Length);
-        Assert.Null(kimTien.BreakCost);
+        Assert.Equal(GameData.ThaiAtCore, kimTien.BossItem);
         Assert.Equal(GameData.KimTienCore, chanTien.BossItem);
         Assert.Equal(1, chanTien.BreakCost![GameData.KimTienCore]);
         Assert.Equal(1, chanTien.BreakCost[GameData.KimTienPill]);
@@ -129,7 +121,7 @@ public class KimTienRealmTests
     public void PetsCanBreakThroughToKimTien()
     {
         var def = PetData.Definitions.First();
-        Assert.Equal(Kt, PetData.MaxRealm);
+        Assert.True(PetData.MaxRealm >= Kt);   // 12/2026: trần đã lên Thái Ất
         Assert.Equal(5 * PetData.StatScale(Kt - 1, def), PetData.StatScale(Kt, def), 6);
         Assert.Equal(900, PetData.LevelCap(Kt - 1));   // 11/2026: 90 cấp mỗi cảnh giới
         Assert.Equal(999, PetData.LevelCap(Kt));
