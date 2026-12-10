@@ -1766,6 +1766,9 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
         fresh.LoginDay = p.LoginDay; fresh.LoginStep = p.LoginStep;   // tu lại không nhận lại quà đăng nhập hôm nay
         fresh.DqDay = p.DqDay; fresh.DqCounts = p.DqCounts; fresh.DqClaimed = p.DqClaimed;   // tu lại giữ nhiệm vụ ngày/tuần
         fresh.DqWeek = p.DqWeek; fresh.DqWeekPoints = p.DqWeekPoints; fresh.DqWeekClaimed = p.DqWeekClaimed;
+        fresh.Christmas2026Earned = p.Christmas2026Earned;
+        fresh.Christmas2026Hung = p.Christmas2026Hung;
+        fresh.Christmas2026Claimed = p.Christmas2026Claimed;
         fresh.Christmas2026DailyEarned = p.Christmas2026DailyEarned;
         fresh.Christmas2026DailyHung = p.Christmas2026DailyHung;
         fresh.Christmas2026DailyClaimed = p.Christmas2026DailyClaimed;

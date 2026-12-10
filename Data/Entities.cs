@@ -113,6 +113,9 @@ public class Player
     public int DqWeekPoints { get; set; }
     public int DqWeekClaimed { get; set; }
     /// <summary>Noel 2026: tổng châu kiếm được, tổng châu đã treo và bitmask các mốc quà đã nhận.</summary>
+    public int Christmas2026Earned { get; set; }
+    public int Christmas2026Hung { get; set; }
+    public int Christmas2026Claimed { get; set; }
     public int Christmas2026DailyEarned { get; set; }
     public int Christmas2026DailyHung { get; set; }
     public int Christmas2026DailyClaimed { get; set; }

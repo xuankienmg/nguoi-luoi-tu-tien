@@ -4,8 +4,8 @@
 
 ### 🎄 Sự kiện Giáng Sinh ở Tiên Môn
 - Diễn ra từ **09/12 đến hết 26/12/2026** (giờ Việt Nam). Màn hình chính có **tuyết rơi** và **cây thông Noel**.
-- Lĩnh rương **100 Hoạt Lực** trong **Nhiệm vụ ngày** để nhận **1 quả châu mỗi ngày**, rồi vào **Sự kiện → Giáng Sinh ở Tiên Môn** để treo lên cây.
-- Số châu và các mốc quà đã lĩnh được đặt lại khi áp dụng luật mới.
+- Hoàn thành mỗi **nhiệm vụ ngày** để nhận **1 quả châu**, rồi vào **Sự kiện → Giáng Sinh ở Tiên Môn** để treo lên cây.
+- Lĩnh rương **100 Hoạt Lực** để nhận **1 Bông Tuyết mỗi ngày**. Bảng **Quà Bông Tuyết** nằm dưới bảng Châu và có quà giống bảng Châu ở mốc **3, 5 và 10**, nhận riêng theo từng bảng.
 - Mỗi mốc châu kèm theo phần quà của rương nhiệm vụ ngày tương ứng:
 
 | Mốc | Quà Giáng Sinh |

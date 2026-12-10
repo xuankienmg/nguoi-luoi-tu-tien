@@ -8,7 +8,8 @@
   const christmasOpen = ev => !!ev?.active && Date.now() < ev.endsAt;
   const christmasVisible = ev => christmasOpen(ev) || !!ev?.adminCanClaim;
   const christmasReady = ev => christmasVisible(ev) && !ev.blocked
-    ? ev.milestones.filter(m => (ev.adminCanClaim || ev.hung >= m.points) && !m.claimed).length : 0;
+    ? ev.milestones.filter(m => (ev.adminCanClaim || ev.hung >= m.points) && !m.claimed).length
+      + (ev.snowMilestones || []).filter(m => (ev.adminCanClaim || ev.snowflakes >= m.points) && !m.claimed).length : 0;
   const leftText = ms => {
     const s = Math.max(0, Math.floor((ms - Date.now()) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
     return h ? `${h} giờ ${m} phút` : `${m} phút`;
@@ -73,16 +74,20 @@
     const balls = ornaments.slice(0, ev.hung).map(([x,y]) => `<i class="xm-ball" style="left:${x}%;top:${y}%"></i>`).join('');
     const tree = `<div class="xm-tree" aria-hidden="true">${balls}${stage >= 3 ? '<i class="xm-star">★</i>' : ''}${stage >= 2 ? '<i class="xm-present"></i><i class="xm-present small"></i>' : ''}</div>`;
     const names = ['Thắp dây đèn', 'Quà dưới tán thông', 'Ngôi sao Giáng Sinh'];
-    const cards = ev.milestones.map((m,i) => {
-      const ready = ev.adminCanClaim || ev.hung >= m.points;
-      const action = m.claimed ? 'Đã nhận quà' : ready ? 'Nhận quà' : `Còn ${m.points - ev.hung} châu`;
-      return `<li><small>${m.points} CHÂU</small><strong>${names[i]}</strong><div class="xm-loot">${m.rewards.map(r => cell(r)).join('')}</div>
-        <button type="button" class="ev-sub-btn${m.claimed ? '' : ready ? ' xm-claim-ready' : ' xm-claim-pending'}" data-xm-claim="${i}" ${off || !ready || m.claimed ? 'disabled' : ''}>${action}</button></li>`;
+    const cards = (milestones, points, snow = false) => milestones.map((m,i) => {
+      const unit = snow ? 'Bông Tuyết' : 'châu';
+      const ready = ev.adminCanClaim || points >= m.points;
+      const action = m.claimed ? 'Đã nhận quà' : ready ? 'Nhận quà' : `Còn ${m.points - points} ${unit}`;
+      return `<li><small>${m.points} ${unit.toUpperCase()}</small>${snow ? '' : `<strong>${names[i]}</strong>`}<div class="xm-loot">${m.rewards.map(r => cell(r)).join('')}</div>
+        <button type="button" class="ev-sub-btn${m.claimed ? '' : ready ? ' xm-claim-ready' : ' xm-claim-pending'}" data-xm-claim="${i}" ${snow ? 'data-xm-snow' : ''} ${off || !ready || m.claimed ? 'disabled' : ''}>${action}</button></li>`;
     }).join('');
     return head + `<section class="xm-scene xm-stage-${stage}">${tree}<div class="xm-caption"><b>${ev.hung} châu đã treo</b><span>Hạn nhận quà · hết 26/12 (giờ Việt Nam)</span></div></section>
-      <section class="xm-controls"><div><strong>${available} quả châu trong tay</strong><p>${S.dailyQuest ? 'Nhận rương 100 Hoạt Lực trong Nhiệm vụ ngày để lấy 1 quả châu mỗi ngày.' : 'Hoàn thành chuỗi tân thủ để mở nhiệm vụ ngày và kiếm châu.'}</p></div>
+      <section class="xm-controls"><div><strong>${available} quả châu trong tay</strong><p>${S.dailyQuest ? 'Hoàn thành mỗi nhiệm vụ ngày để kiếm 1 quả châu.' : 'Hoàn thành chuỗi tân thủ để mở nhiệm vụ ngày và kiếm châu.'}</p></div>
       ${available ? `<button class="ev-main-btn" type="button" data-xm-hang ${off || !christmasOpen(ev) ? 'disabled' : ''}>Treo ${available} châu</button>` : S.dailyQuest && christmasOpen(ev) ? '<button class="ev-sub-btn" type="button" data-ev-sel="quest">Đến nhiệm vụ ngày</button>' : ''}</section>
-      ${warnHtml(true, ev.blocked, 'quà Noel')}<ol class="xm-rewards" aria-label="Quà trang trí cây thông">${cards}</ol>`;
+      ${warnHtml(true, ev.blocked, 'quà Noel')}<ol class="xm-rewards" aria-label="Quà trang trí cây thông">${cards(ev.milestones, ev.hung)}</ol>
+      ${ev.snowMilestones ? `<section aria-label="Quà Bông Tuyết"><div class="xm-controls"><div><strong>❄ Quà Bông Tuyết · ${ev.snowflakes} Bông Tuyết</strong><p>Nhận 1 Bông Tuyết mỗi ngày khi lĩnh rương 100 Hoạt Lực.</p></div>
+        ${S.dailyQuest && christmasOpen(ev) ? '<button class="ev-sub-btn" type="button" data-ev-sel="quest">Đến nhiệm vụ ngày</button>' : ''}</div>
+        <ol class="xm-rewards">${cards(ev.snowMilestones, ev.snowflakes, true)}</ol></section>` : ''}`;
   }
 
   // ---------- Điểm danh ----------
@@ -204,7 +209,7 @@
     if (b.dataset.xmHang !== undefined || b.dataset.xmClaim !== undefined) {
       if (!(b.dataset.xmHang !== undefined ? christmasOpen(S.christmas) : christmasVisible(S.christmas))) { render(); button(); return; }
       b.disabled = true;
-      await act(b.dataset.xmHang !== undefined ? 'christmas/hang' : `christmas/claim?i=${b.dataset.xmClaim}`);
+      await act(b.dataset.xmHang !== undefined ? 'christmas/hang' : `christmas/claim?i=${b.dataset.xmClaim}${b.dataset.xmSnow !== undefined ? '&snow=true' : ''}`);
       $('pane-event').querySelector('.ev-body').dataset.h = '';
       render(); button(); return;
     }

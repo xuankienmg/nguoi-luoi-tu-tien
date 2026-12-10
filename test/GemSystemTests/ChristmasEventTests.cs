@@ -9,7 +9,7 @@ public class ChristmasEventTests
     private static readonly DateTimeOffset Start = new(2026, 12, 9, 0, 0, 0, TimeSpan.FromHours(7));
 
     [Fact]
-    public void CompletingTasksAloneDoesNotEarnOrnaments()
+    public void CompletingTasksAloneDoesNotEarnSnowflakes()
     {
         var player = new Player { NewbieQuestStep = NewbieQuestData.Total };
         void Kill(DateTimeOffset when, int count) =>
@@ -60,7 +60,7 @@ public class ChristmasEventTests
         Assert.Throws<GameException>(() => game.ClaimChristmasAt(player, 0, now));
         Assert.Throws<GameException>(() => game.HangChristmasAt(player, null));
         game.HangChristmasAt(player, now);
-        Assert.Equal(10, player.Christmas2026DailyHung);
+        Assert.Equal(DailyQuestData.Tasks.Length * 10, player.Christmas2026Hung);
         var stones = player.Count("linh_thach");
         game.ClaimChristmasAt(player, 0, now);
         Assert.Equal(stones, player.Count("linh_thach"));
@@ -95,11 +95,15 @@ public class ChristmasEventTests
         Assert.Equal(premium + 20, player.Count("thuong_pham_linh_thach"));
         game.UseItem(player, ChristmasEvent.GemChest10, choice: "gem_linh_lv10");
         Assert.Equal(gems + 1, player.Count("gem_linh_lv10"));
+        game.ClaimChristmasAt(player, 0, now, snow: true);
+        Assert.Equal(10, player.Count(ChristmasEvent.Envelope));
+        Assert.Throws<GameException>(() => game.ClaimChristmasAt(player, 0, now, snow: true));
+        Assert.Equal(1, player.Christmas2026DailyClaimed);
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
         var saved = await db.Players.FindAsync(player.Id);
-        Assert.Equal(10, saved!.Christmas2026DailyHung);
-        Assert.Equal(7, saved.Christmas2026DailyClaimed);
+        Assert.Equal(DailyQuestData.Tasks.Length * 10, saved!.Christmas2026Hung);
+        Assert.Equal(7, saved.Christmas2026Claimed);
 
         Player.SetRequestAdmin(true);
         var admin = new Player();
