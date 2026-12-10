@@ -80,7 +80,7 @@
         <button type="button" class="ev-sub-btn" data-xm-claim="${i}" ${off || !ready || m.claimed ? 'disabled' : ''}>${action}</button></li>`;
     }).join('');
     return head + `<section class="xm-scene xm-stage-${stage}">${tree}<div class="xm-caption"><b>${ev.hung} châu đã treo</b><span>Hạn nhận quà · hết 26/12 (giờ Việt Nam)</span></div></section>
-      <section class="xm-controls"><div><strong>${available} quả châu trong tay</strong><p>${S.dailyQuest ? 'Hoàn thành mỗi nhiệm vụ ngày để nhận 1 quả châu.' : 'Hoàn thành chuỗi tân thủ để mở nhiệm vụ ngày và kiếm châu.'}</p></div>
+      <section class="xm-controls"><div><strong>${available} quả châu trong tay</strong><p>${S.dailyQuest ? 'Nhận rương 100 Hoạt Lực trong Nhiệm vụ ngày để lấy 1 quả châu mỗi ngày.' : 'Hoàn thành chuỗi tân thủ để mở nhiệm vụ ngày và kiếm châu.'}</p></div>
       ${available ? `<button class="ev-main-btn" type="button" data-xm-hang ${off || !christmasOpen(ev) ? 'disabled' : ''}>Treo ${available} châu</button>` : S.dailyQuest && christmasOpen(ev) ? '<button class="ev-sub-btn" type="button" data-ev-sel="quest">Đến nhiệm vụ ngày</button>' : ''}</section>
       ${warnHtml(true, ev.blocked, 'quà Noel')}<ol class="xm-rewards" aria-label="Quà trang trí cây thông">${cards}</ol>`;
   }

@@ -1,6 +1,6 @@
 ## 🎄 Sắp ra mắt · Giáng Sinh ở Tiên Môn
 
-Từ **09/12 đến hết 26/12/2026** theo giờ Việt Nam, tuyết rơi trên màn hình chính và cây thông đã sẵn sàng để đạo hữu trang trí. Hoàn thành mỗi nhiệm vụ ngày để nhận **1 quả châu**, rồi vào **Sự kiện → Giáng Sinh ở Tiên Môn** để treo lên cây.
+Từ **09/12 đến hết 26/12/2026** theo giờ Việt Nam, nhận **1 quả châu mỗi ngày** khi lĩnh rương **100 Hoạt Lực** trong **Nhiệm vụ ngày**. Vào **Sự kiện → Giáng Sinh ở Tiên Môn** để treo châu lên cây. Sự kiện đặt lại số châu và các mốc quà đã lĩnh khi áp dụng luật mới.
 
 - **3 châu** · Dây đèn sáng lên, đạo hữu nhận **2 bao lì xì Giáng Sinh**.
 - **5 châu** · Nhận **3 bao lì xì**, **3 Hồi Thiên Phù**, **1 Trứng Linh thú Thượng Cổ** và **1 Rương Tinh Thạch cấp 9**.
