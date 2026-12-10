@@ -38,6 +38,19 @@
   background: radial-gradient(circle at 32% 27%, #fff9d4, #e9c16a 24%, #96622c 78%);
 }
 .noel-eaves i:nth-child(3) { left: 78%; bottom: -17px; }
+.noel-snowbank { display: none; }
+.noel-season .noel-snowbank {
+  display: block;
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(14px, 8%, 36px);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 30% 64% at 4% 100%, #b8d8e8 54%, #eaf8ff 75%, transparent 82%),
+    radial-gradient(ellipse 28% 62% at 97% 100%, #b5d4e6 54%, #eaf8ff 75%, transparent 82%),
+    radial-gradient(ellipse 54% 20% at 51% 104%, #dceff6 65%, transparent 95%);
+  opacity: .86;
+}
 .noel-season .stage-wrap::before {
   content: '';
   position: absolute;
