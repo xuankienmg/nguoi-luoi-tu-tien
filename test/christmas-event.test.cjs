@@ -76,7 +76,7 @@ test('snowflake milestones have their own progress and claim route', async () =>
   ev.snowflakes = 3;
   ev.snowMilestones = ev.milestones.map(m => ({...m}));
   render();
-  assert.match(body.innerHTML, /Quà Bông Tuyết · 3 Bông Tuyết/);
+  assert.match(body.innerHTML, /xm-snow-count">❄ 3 Bông Tuyết đã thu thập/);
   assert.match(body.innerHTML, /data-xm-claim="0" data-xm-snow\s*>Nhận quà/);
   await click({xmClaim: '0', xmSnow: ''});
   assert.deepEqual(calls, ['christmas/claim?i=0&snow=true']);
