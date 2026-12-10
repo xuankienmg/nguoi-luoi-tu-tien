@@ -108,6 +108,7 @@ public class ChristmasEventTests
         Player.SetRequestAdmin(true);
         var admin = new Player();
         Assert.True(GameService.ChristmasStateAt(admin, null).AdminCanClaim);
+        Assert.Throws<GameException>(() => game.ClaimChristmasAt(admin, 0, now, snow: true));
         game.ClaimChristmasAt(admin, 0, null);
         Assert.Equal(2, admin.Count(ChristmasEvent.Envelope));
         Assert.Throws<GameException>(() => game.ClaimChristmasAt(admin, 0, null));

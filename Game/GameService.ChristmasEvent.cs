@@ -50,7 +50,8 @@ public partial class GameService
 
     public (string, string) ClaimChristmasAt(Player p, int index, DateTimeOffset? at, bool snow = false)
     {
-        if (!Player.AdminEnabled) RequireChristmas(p, at);
+        var canClaimEarly = !snow && Player.AdminEnabled;
+        if (!canClaimEarly) RequireChristmas(p, at);
         if (index < 0 || index >= ChristmasEvent.Milestones.Length) throw new GameException("Mốc quà Giáng Sinh không hợp lệ.");
         var milestone = ChristmasEvent.Milestones[index];
         var bit = 1 << index;
@@ -58,7 +59,7 @@ public partial class GameService
         var points = snow ? p.Christmas2026DailyEarned : p.Christmas2026Hung;
         var unit = snow ? "Bông Tuyết" : "châu đã treo";
         if ((claimed & bit) != 0) throw new GameException("Đã nhận quà Giáng Sinh ở mốc này.");
-        if (!Player.AdminEnabled && points < milestone.Points) throw new GameException($"Cần {milestone.Points} {unit} để nhận quà.");
+        if (!canClaimEarly && points < milestone.Points) throw new GameException($"Cần {milestone.Points} {unit} để nhận quà.");
         var rewards = ChristmasEvent.RewardsFor(milestone, p.Realm);
         var slots = rewards.Select(r => r.Item).Distinct().Count(id => !IsCurrency(id) && p.Count(id) == 0);
         if (BagCap(p) - BagUsed(p) < slots) throw new GameException($"Hành trang cần {slots} ô trống để nhận quà.");

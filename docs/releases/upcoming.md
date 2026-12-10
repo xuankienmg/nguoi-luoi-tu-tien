@@ -3,7 +3,7 @@
 Đạo hữu ơi, tuyết đã rơi trên Tiên Môn: làm nhiệm vụ ngày, treo châu lên cây thông và mở lì xì nhận linh thạch tới 100 triệu mỗi bao. Cập nhật Launcher và vào game thôi! 👇
 
 ### 🎄 Sự kiện Giáng Sinh ở Tiên Môn
-- Diễn ra từ **09/12 đến hết 26/12/2026** (giờ Việt Nam). Màn hình chính có **tuyết rơi** và **cây thông Noel**.
+- Diễn ra từ **09/12 đến hết 26/12/2026** (giờ Việt Nam). Màn hình chính có **tuyết rơi**.
 - Hoàn thành mỗi **nhiệm vụ ngày** để nhận **1 quả châu**, rồi vào **Sự kiện → Giáng Sinh ở Tiên Môn** để treo lên cây.
 - Lĩnh rương **100 Hoạt Lực** để nhận **1 Bông Tuyết mỗi ngày**. Bảng **Quà Bông Tuyết** nằm dưới bảng Châu và có quà giống bảng Châu ở mốc **3, 5 và 10**, nhận riêng theo từng bảng.
 - Mỗi mốc châu kèm theo phần quà của rương nhiệm vụ ngày tương ứng:

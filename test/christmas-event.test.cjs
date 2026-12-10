@@ -80,6 +80,10 @@ test('snowflake milestones have their own progress and claim route', async () =>
   assert.match(body.innerHTML, /data-xm-claim="0" data-xm-snow\s*>Nhận quà/);
   await click({xmClaim: '0', xmSnow: ''});
   assert.deepEqual(calls, ['christmas/claim?i=0&snow=true']);
+  ev.snowflakes = 0;
+  ev.adminCanClaim = true;
+  render();
+  assert.match(body.innerHTML, /data-xm-claim="0" data-xm-snow disabled>Còn 3 Bông Tuyết/);
 });
 
 test('expiry closes open panel, clears badge and synchronizes once', async () => {

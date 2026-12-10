@@ -41,14 +41,11 @@
 .noel-season .stage-wrap::before {
   content: '';
   position: absolute;
-  bottom: 5px;
-  right: 8px;
-  z-index: 1;
-  height: clamp(56px, 21%, 115px);
-  aspect-ratio: 3/4;
-  background: url('../img/events/noel-fir.png') center bottom / contain no-repeat;
+  inset: 0;
   pointer-events: none;
-  filter: drop-shadow(0 2px 3px #142d36);
+  background-image: radial-gradient(circle at 23px 41px, #d6ecff80 1.5px, transparent 3px);
+  background-size: 131px 111px;
+  animation: noel-snow-near 6s linear infinite;
 }
 
 .noel-season .stage-wrap::after,
@@ -65,8 +62,11 @@
 @keyframes noel-snow {
   to { background-position: 93px 214px, 0 153px; }
 }
+@keyframes noel-snow-near {
+  to { background-position: 131px 222px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .noel-season .stage-wrap::after, .noel-season .xm-scene::before { animation: none; }
+  .noel-season .stage-wrap::before, .noel-season .stage-wrap::after, .noel-season .xm-scene::before { animation: none; }
 }
 .noel-season .strip-head, .noel-season .altar .actions {
   background: linear-gradient(105deg, #183a32aa, #18282a44 44%, #57272888);
