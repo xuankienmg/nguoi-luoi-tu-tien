@@ -1,6 +1,8 @@
 /* Painted combat environments with a small animated lava light layer. */
 const conceptBackdrop = new Image();
 conceptBackdrop.src = 'img/backgrounds/concept-courtyard-v1.webp';
+const noelBackdrop = new Image();
+noelBackdrop.src = 'img/backgrounds/concept-courtyard-noel.png';
 const hellBackdrop = new Image();
 hellBackdrop.src = 'img/backgrounds/hell-fire-v1.webp';
 const hellLavaGlow = new Image();
@@ -99,37 +101,6 @@ function drawHellFireBackdrop(context,width,height){
   }
 }
 
-// Các mảng tuyết bám theo tọa độ ảnh sân gốc để giữ vị trí khi khung hình cắt ảnh.
-const courtyardSnowPatches = [
-  // Bụi cây, chân đèn và mép lan can bên trái.
-  [.046,.568,.019,.004], [.092,.647,.036,.006], [.154,.649,.025,.004],
-  [.216,.61,.036,.003], [.305,.652,.031,.004],
-  // Bụi cây, chân đèn và mép lan can bên phải.
-  [.703,.608,.027,.003], [.771,.649,.035,.004], [.861,.651,.028,.005],
-  [.926,.654,.032,.006], [.971,.657,.024,.006],
-  // Đá và gốc bụi cây sát hai góc sân.
-  [.049,.909,.045,.009], [.111,.87,.052,.007], [.176,.911,.048,.007],
-  [.824,.913,.038,.007], [.888,.908,.047,.009], [.951,.839,.042,.007],
-];
-
-function drawCourtyardSnow(context,x,y,width,height){
-  context.save();
-  context.translate(x,y);
-  context.scale(width,height);
-  for (const [cx,cy,rx,ry] of courtyardSnowPatches){
-    context.fillStyle = '#a8c6dd90';
-    context.beginPath();
-    context.ellipse(cx,cy,rx,ry,-.05,0,2*Math.PI);
-    context.fill();
-    context.fillStyle = '#d6e9f6b8';
-    context.beginPath();
-    context.ellipse(cx-rx*.22,cy-ry*.27,rx*.65,ry*.64,-.05,0,2*Math.PI);
-    context.ellipse(cx+rx*.46,cy-ry*.1,rx*.35,ry*.57,.04,0,2*Math.PI);
-    context.fill();
-  }
-  context.restore();
-}
-
 function drawConceptBackdrop(context,width,height,diff=0){
   if (width<=0 || height<=0 || !conceptBackdropReady(diff)) return false;
   const hell = diff >= 3 && diff < ENDLESS_DIFF;
@@ -143,15 +114,14 @@ function drawConceptBackdrop(context,width,height,diff=0){
   } else if (hell && backdropImageReady(hellBackdrop)){
     drawHellFireBackdrop(context,width,height);
   } else {
-    const iw=conceptBackdrop.naturalWidth,ih=conceptBackdrop.naturalHeight,k=Math.max(width/iw,height/ih);
+    const noel = !hell && document.body.classList.contains('noel-season');
+    const backdrop = noel && backdropImageReady(noelBackdrop) ? noelBackdrop : conceptBackdrop;
+    const iw=backdrop.naturalWidth,ih=backdrop.naturalHeight,k=Math.max(width/iw,height/ih);
     const x=(width-iw*k)/2,y=(height-ih*k)/2;
-    context.drawImage(conceptBackdrop,x,y,iw*k,ih*k);
+    context.drawImage(backdrop,x,y,iw*k,ih*k);
     context.fillStyle=hell?'rgba(75,16,11,.48)':'rgba(3,14,21,.13)';
     context.fillRect(0,0,width,height);
-    if (!hell) {
-      if (document.body.classList.contains('noel-season')) drawCourtyardSnow(context,x,y,iw*k,ih*k);
-      else drawCourtyardLeaves(context,width,height);
-    }
+    if (!hell && !noel) drawCourtyardLeaves(context,width,height);
   }
   context.restore();
   return true;
