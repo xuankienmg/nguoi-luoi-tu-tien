@@ -692,20 +692,26 @@ const canUseAll = it => !!it && (it.type === 'chest' || !!it.useQiSeconds || it.
 const isGemChoiceChest = it => it?.type === 'eventchest' && it.gemLevel > 0;
 
 function chooseChestGem(chest) {
+  if ($('ivGemChoice')) return;
   const dialog = document.createElement('dialog');
+  dialog.id = 'ivGemChoice';
+  dialog.className = 'iv-gem-choice';
   const options = Object.values(ITEM).filter(it => it.type === 'gem' && it.gemLevel === chest.gemLevel);
   dialog.innerHTML = `<form method="dialog">
-    <label>Chọn Tinh Thạch cấp ${chest.gemLevel}
-      <select name="gem" required><option value="">Chọn loại</option>
-        ${options.map(it => `<option value="${it.id}">${it.name}</option>`).join('')}
-      </select>
-    </label>
-    <button type="submit" value="open">Mở rương</button>
-    <button type="submit" value="cancel" formnovalidate>Hủy</button>
+    <header>${itemImg(chest.id)}<h2 id="ivGemChoiceTitle">${chest.name}</h2></header>
+    <fieldset><legend>Chọn 1 Tinh Thạch</legend><div class="iv-gem-options">
+      ${options.map(it => `<label>
+        <input type="radio" name="gem" value="${it.id}" required>
+        <span class="iv-gem-option r-${it.rarity}">${itemImg(it.id)}<span>${it.name.replace(/ · Cấp \d+$/, '')}</span></span>
+      </label>`).join('')}
+    </div></fieldset>
+    <footer><button type="submit" value="cancel" formnovalidate>Hủy</button>
+      <button type="submit" value="open" disabled>Mở rương</button></footer>
   </form>`;
-  dialog.setAttribute('aria-label', chest.name);
+  dialog.setAttribute('aria-labelledby', 'ivGemChoiceTitle');
+  dialog.addEventListener('change', () => { dialog.querySelector('[value="open"]').disabled = false; });
   dialog.addEventListener('close', () => {
-    const choice = dialog.querySelector('select').value;
+    const choice = dialog.querySelector('input:checked')?.value;
     if (dialog.returnValue === 'open' && choice)
       act('use/' + chest.id + '?choice=' + encodeURIComponent(choice));
     dialog.remove();

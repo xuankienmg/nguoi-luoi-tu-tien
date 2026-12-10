@@ -50,7 +50,6 @@ function drawPixelBattle(t, dt, ph, r, battle = S.battle, renderState = S){
   }
 
   // ---- vị trí ----
-  drawChristmasGroundSnow(pctx, w, g, h);
   const sz = SPR(), u = sz/48, hs = sz/2, U = v => Math.max(1, Math.round(v*u));
   // ải Boss: Boss to gấp 1.5 quái thường (đã giảm 25% từ ×2; msz = ô sprite của quái, đáy vẫn chạm đất) · Boss Ẩn (lang thang ở ải thường) to gấp 1.9
   const isBoss = /\/boss_/.test(b.image), hiddenBoss = isBoss && !pv && renderState.map.area <= mapAreaCount(renderState.map) && renderState.map.diff !== ENDLESS_DIFF;   // Thiên Giới: Boss đứng ở tầng thường, không phải Boss Ẩn
