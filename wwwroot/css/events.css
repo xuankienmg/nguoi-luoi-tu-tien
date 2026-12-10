@@ -298,3 +298,6 @@ button.dl-foot:disabled{opacity:.5;cursor:default}
 .xm-loot {display:flex;flex-wrap:wrap;gap:3px;margin-bottom:auto}
 .xm-rewards button {margin-top:4px}
 .xm-rewards button:disabled {color:var(--ev-muted);cursor:default}
+.xm-rewards .xm-claim-pending:disabled {background:#302719;border-color:#705832;color:#e6c784}
+.xm-rewards .xm-claim-ready:not(:disabled) {background:#eac16d;border-color:#ffe0a0;color:#241909;font-weight:700}
+.xm-rewards .xm-claim-ready:not(:disabled):hover {background:#ffda8c}

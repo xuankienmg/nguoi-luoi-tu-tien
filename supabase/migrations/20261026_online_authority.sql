@@ -1205,3 +1205,13 @@ INSERT INTO game."__EFMigrationsHistory" ("MigrationId", "ProductVersion")
 VALUES ('20261209120000_OnlineChristmas2026', '8.0.11')
 ON CONFLICT ("MigrationId") DO NOTHING;
 COMMIT;
+
+START TRANSACTION;
+ALTER TABLE game."Players"
+    ADD COLUMN IF NOT EXISTS "Christmas2026DailyEarned" integer NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS "Christmas2026DailyHung" integer NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS "Christmas2026DailyClaimed" integer NOT NULL DEFAULT 0;
+INSERT INTO game."__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261210120000_OnlineChristmasDailyReset', '8.0.11')
+ON CONFLICT ("MigrationId") DO NOTHING;
+COMMIT;

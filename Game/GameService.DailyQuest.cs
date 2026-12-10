@@ -61,10 +61,7 @@ public partial class GameService
         c[ev] = after;
         DqSave(p, c);
         if (after >= t.Need)
-        {
             p.DqWeekPoints = Math.Min(DailyQuestData.MaxWeekly, p.DqWeekPoints + t.Points);
-            if (ChristmasEvent.ActiveAt(now)) p.Christmas2026Earned++;
-        }
     }
 
     public (string, string) ClaimDailyChest(Player p, int index) => ClaimDqChestAt(p, index, false, EventNow);
@@ -88,7 +85,10 @@ public partial class GameService
         if (BagCap(p) - BagUsed(p) < need) throw new GameException($"Hành trang cần {need} ô trống để nhận quà.");
         foreach (var r in rewards) p.Add(r.Item, r.Qty);
         if (weekly) p.DqWeekClaimed |= 1 << index; else p.DqClaimed |= 1 << index;
-        return Log(p, $"Rương Hoạt Lực {(weekly ? "tuần" : "ngày")} mốc {chest.Points}: nhận {string.Join(", ", rewards.Select(r => $"{r.Qty:N0} {GameData.ItemById[r.Item].Name}"))}.", "gold");
+        var earnsOrnament = !weekly && chest.Points == 100 && ChristmasEvent.ActiveAt(now);
+        if (earnsOrnament) p.Christmas2026DailyEarned++;
+        var ornament = earnsOrnament ? ", 1 quả châu Giáng Sinh" : "";
+        return Log(p, $"Rương Hoạt Lực {(weekly ? "tuần" : "ngày")} mốc {chest.Points}: nhận {string.Join(", ", rewards.Select(r => $"{r.Qty:N0} {GameData.ItemById[r.Item].Name}"))}{ornament}.", "gold");
     }
 
     /// <summary>Trạng thái nhiệm vụ ngày/tuần; null khi chưa mở khóa. Chỉ đọc (chu kỳ cũ hiện như đã xóa).</summary>
