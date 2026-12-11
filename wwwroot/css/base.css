@@ -31,6 +31,11 @@ canvas#stage{display:block;width:100%;aspect-ratio:5/4;max-width:100%}
 .bar.full i{background:linear-gradient(90deg,#b8963d,var(--gold))}
 .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 button{font:inherit;cursor:pointer}
+/* phản hồi ngay khi bấm (12/2026): sáng lên lúc nhấn; lệnh đang chờ máy chủ thì nhịp sáng tới khi xong (core.js act) */
+button:not(:disabled):active,[role="button"]:active{filter:brightness(1.18)}
+.act-pending{cursor:progress;animation:act-pending .7s ease-in-out infinite alternate}
+@keyframes act-pending{from{filter:brightness(1.05)}to{filter:brightness(1.35) saturate(1.15)}}
+@media (prefers-reduced-motion:reduce){.act-pending{animation:none;filter:brightness(1.25)}}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--paper);padding:12px 10px;border-radius:6px;font-weight:600;font-size:14px;transition:background .15s,border-color .15s,transform .05s}
 .btn:hover:not(:disabled){border-color:var(--jade)}
 .btn:active:not(:disabled){transform:translateY(1px)}

@@ -84,6 +84,60 @@ public class OnlineRoundTripTests
         Assert.True(await waiting.WaitAsync(TimeSpan.FromSeconds(5)));
     }
 
+    /// <summary>12/2026: khóa + idempotency trong một batch. Câu đọc OnlineRequests chạy SAU khi giữ khóa nên thấy
+    /// request cùng mã mà request đang giữ khóa vừa commit (không chạy hành động hai lần).</summary>
+    [Fact]
+    public async Task Postgres_lock_and_recent_sees_request_committed_while_waiting()
+    {
+        if (Pg() is not { } cs) return;
+        var owner = Guid.NewGuid(); var playerId = Guid.NewGuid(); var key = Guid.NewGuid();
+        await using (var setup = Db(cs))
+        {
+            await setup.Database.EnsureDeletedAsync(); await setup.Database.EnsureCreatedAsync();
+            setup.Players.Add(new Player { Id = playerId, OwnerId = owner, Name = "Thử" });
+            setup.OnlineRequests.Add(new OnlineRequest { OwnerId = owner, RequestId = Guid.NewGuid(), Fingerprint = "old", Response = "x", CreatedAt = DateTime.UtcNow.AddMinutes(-5) });
+            await setup.SaveChangesAsync();
+        }
+
+        await using var a = Db(cs);   // request đầu: giữ khóa, lưu mã key rồi commit
+        a.Timing = new DbTiming();
+        await using var txA = await a.Database.BeginTransactionAsync();
+        var first = await OnlineBoundary.LockAndRecentAsync(a, owner, playerId, key, DateTime.UtcNow.AddSeconds(-1), default);
+        Assert.Equal((true, (OnlineRequest?)null, 0), first);
+        Assert.Equal(1, a.Timing.RoundTrips);   // một lượt đi về
+
+        await using var b = Db(cs);   // gửi lại cùng mã trong lúc a chưa commit: phải chờ
+        await using var txB = await b.Database.BeginTransactionAsync();
+        var waiting = OnlineBoundary.LockAndRecentAsync(b, owner, playerId, key, DateTime.UtcNow.AddSeconds(-1), default);
+        await Task.Delay(400);
+        Assert.False(waiting.IsCompleted);
+        a.OnlineRequests.Add(new OnlineRequest { OwnerId = owner, RequestId = key, Fingerprint = "fp", Response = "packed", Status = 200 });
+        await a.SaveChangesAsync();
+        await txA.CommitAsync();
+
+        var (owns, previous, recent) = await waiting.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.True(owns);
+        Assert.NotNull(previous);
+        Assert.Equal(("fp", "packed", 200), (previous.Fingerprint, previous.Response, previous.Status));
+        Assert.Equal(1, recent);
+        await txB.RollbackAsync();
+
+        await using var c = Db(cs);   // tài khoản khác: không sở hữu nhân vật
+        await using var txC = await c.Database.BeginTransactionAsync();
+        Assert.False((await OnlineBoundary.LockAndRecentAsync(c, Guid.NewGuid(), playerId, Guid.NewGuid(), DateTime.UtcNow.AddSeconds(-1), default)).Owns);
+    }
+
+    /// <summary>Kết nối giữ sẵn: thêm Minimum Pool Size / Keepalive khi chưa có, không ghi đè giá trị đã đặt.</summary>
+    [Fact]
+    public void Warm_pool_adds_defaults_without_overriding()
+    {
+        var warm = new Npgsql.NpgsqlConnectionStringBuilder(OnlineSchema.WarmPool("Host=db;Database=g;Username=u"));
+        Assert.Equal((OnlineSchema.WarmConnections, OnlineSchema.KeepaliveSeconds), (warm.MinPoolSize, warm.KeepAlive));
+        var kept = new Npgsql.NpgsqlConnectionStringBuilder(OnlineSchema.WarmPool("Host=db;Minimum Pool Size=1;Keepalive=10"));
+        Assert.Equal((1, 10), (kept.MinPoolSize, kept.KeepAlive));
+        Assert.Null(OnlineSchema.WarmPool(null));
+    }
+
     /// <summary>OnlineBoundary tắt savepoint tự động của EF: dòng trùng khóa (yêu cầu song song) không được làm hỏng transaction.</summary>
     [Fact]
     public async Task Postgres_duplicate_row_keeps_transaction_usable_without_auto_savepoints()

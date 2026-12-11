@@ -74,10 +74,10 @@ public class OnlineActionBench
             logCache: logCache, donateStore: new DonateStore(db), playerCache: cache, serverChat: new ServerChat(db));
         await using var tx = await db.Database.BeginTransactionAsync();
         db.Database.AutoSavepointsEnabled = Environment.GetEnvironmentVariable("VANDAO_BENCH_AUTOSAVEPOINT") == "1";   // như OnlineBoundary (1 = đo kiểu cũ)
-        await OnlineBoundary.LockAsync(db, owner, pid, default); clock.Mark("lock");
         var requestId = Guid.NewGuid();
-        if (post) await OnlineBoundary.RecentRequestsAsync(db, owner, requestId, DateTime.UtcNow.AddSeconds(-1), default);
-        clock.Mark("guard");
+        if (post) await OnlineBoundary.LockAndRecentAsync(db, owner, pid, requestId, DateTime.UtcNow.AddSeconds(-1), default);   // như OnlineBoundary (12/2026)
+        else await OnlineBoundary.LockAsync(db, owner, pid, default);
+        clock.Mark("lock");
         string result = "ok";
         try
         {

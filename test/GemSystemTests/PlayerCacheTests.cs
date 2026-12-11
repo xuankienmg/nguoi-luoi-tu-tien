@@ -53,7 +53,9 @@ public class PlayerCacheTests : IDisposable
         using var db = NewDb();
         var game = new GameService(db, playerCache: cache);
         await using var tx = transaction ? await db.Database.BeginTransactionAsync() : null;   // như OnlineBoundary
-        var (p, _) = await game.ActAsync(id, p => Task.FromResult(action(p, db)));
+        Player p;
+        try { (p, _) = await game.ActAsync(id, p => Task.FromResult(action(p, db))); }
+        catch { if (tx is not null) { await tx.RollbackAsync(); cache.Abandoned(db); } throw; }   // như OnlineBoundary
         var state = await game.BuildStateAsync(p);
         if (tx is not null) await tx.CommitAsync();
         return (p, state);
@@ -97,10 +99,16 @@ public class PlayerCacheTests : IDisposable
             await other.Players.Where(x => x.Id == id).ExecuteUpdateAsync(s => s.SetProperty(x => x.Version, x => x.Version + 1));
         }
 
+        // 12/2026: trong transaction online không còn savepoint → xung đột ném ra, OnlineBoundary rollback + bỏ cache, trả 503
         var runs = 0;
-        var (p, state) = await Act(id, (p, _) => { runs++; p.Add("tu_khi_dan", 1); return ("ok", ""); }, transaction: true);
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => Act(id, (p, _) => { runs++; p.Add("tu_khi_dan", 1); return ("ok", ""); }, transaction: true));
+        Assert.Equal(1, runs);
+        Assert.Equal(5, CountInDb(id, "tu_khi_dan"));       // rollback: chưa cộng
+        Assert.False(cache.Contains(id));
 
-        Assert.Equal(2, runs);   // xung đột → quay về savepoint, nạp lại, chạy lại một lần
+        // client gửi lại cùng mã: đọc lại database, chạy đúng một lần
+        var (p, state) = await Act(id, (p, _) => { runs++; p.Add("tu_khi_dan", 1); return ("ok", ""); }, transaction: true);
+        Assert.Equal(2, runs);
         Assert.Equal(1500, CountInDb(id, "linh_thach"));   // không mất phần nơi khác ghi
         Assert.Equal(6, CountInDb(id, "tu_khi_dan"));       // không cộng hai lần
         Assert.Equal(1500, state.Inventory["linh_thach"]);

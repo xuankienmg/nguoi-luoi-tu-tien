@@ -203,7 +203,25 @@ function makeActQueue(run, onIdle){
 }
 /* act-queue:end */
 const actQueue = makeActQueue(actNow, () => { busy = false; live(); });
-function act(path){ busy = true; return actQueue.push(path); }   // trả về true khi server đã nhận lệnh thành công
+/* Phản hồi ngay (12/2026): lệnh đi về máy chủ mất ~0,5 giây. Nút vừa bấm sáng lên (act-pending) ngay lúc bấm,
+ * tới khi lệnh của nó xong (vẽ lại giao diện thì nút mới thay nút cũ, tự hết trạng thái chờ). */
+let actPressed = null, actPressedAt = 0;
+if (typeof addEventListener === 'function'){   // test chạy core.js trong vm không có DOM
+  addEventListener('pointerdown', e => { const b = e.target.closest?.('button,[role="button"]'); if (b){ actPressed = b; actPressedAt = performance.now(); } }, true);
+  addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('button,[role="button"]')){ actPressed = e.target.closest('button,[role="button"]'); actPressedAt = performance.now(); } }, true);
+}
+function actPendingButton(){
+  const b = actPressed;
+  return b && b.isConnected && performance.now() - actPressedAt < 1500 ? b : null;
+}
+function act(path){
+  busy = true;
+  const b = actPendingButton();
+  if (b){ b.classList.add('act-pending'); b.setAttribute('aria-busy', 'true'); }
+  const job = actQueue.push(path);
+  if (b) job.finally(() => { b.classList.remove('act-pending'); b.removeAttribute('aria-busy'); });
+  return job;   // trả về true khi server đã nhận lệnh thành công
+}
 async function actNow(path){
   const prevRealm = S.realm;
   const changingStage = isStageAct(path);

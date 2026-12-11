@@ -472,6 +472,7 @@ window.I18N_EN = {
 "+1.000 linh thạch":"+1,000 Spirit Stones",
 "+10 cấp":"+10 levels",
 "+10 triệu":"+10 million",
+"+100 triệu":"+100 million",
 "+100 EXP linh thú. Rơi ở ải thường, chia tỉ lệ với đan tiến giai; chương và ải cao rơi nhiều hơn.":"+100 spirit beast EXP. Drops in normal stages, proportional to advancement pills; higher chapters and stages drop more.",
 "+2 điểm % bạo kích":"+2 crit % points",
 "+3 điểm % bạo kích":"+3 crit % points",

@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using VanDao.Data;
 
 namespace VanDao.Online;
@@ -93,13 +94,22 @@ public sealed class OnlineBoundary(RequestDelegate next, SupabaseIdentity identi
             var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
             Guid? playerId = segments.Length >= 3 && Guid.TryParse(segments[2], out var id) ? id : null;
             // GET chat hỏi liên tục: không lấy khóa tài khoản, chỉ kiểm tra nhân vật thuộc tài khoản.
-            var owns = LockFree(ctx.Request.Method, path)
-                ? playerId is not { } pid || await db.Players.AnyAsync(p => p.Id == pid, ctx.RequestAborted)
-                : await LockAsync(db, owner.Value, playerId, ctx.RequestAborted);
-            clock.Mark("lock");   // gồm mở kết nối + BEGIN + chờ request khác cùng tài khoản (+ kiểm tra nhân vật)
-            if (mutation) {
+            bool owns;
+            (OnlineRequest? Previous, int Recent) seen = default;
+            if (mutation && playerId is { } actPid) {
+                // khóa + idempotency + giới hạn tốc độ: một lượt đi về (12/2026, trước là hai)
+                var r = await LockAndRecentAsync(db, owner.Value, actPid, requestId, DateTime.UtcNow.AddSeconds(-1), ctx.RequestAborted);
+                owns = r.Owns; seen = (r.Previous, r.Recent);
+            } else {
+                owns = LockFree(ctx.Request.Method, path)
+                    ? playerId is not { } pid || await db.Players.AnyAsync(p => p.Id == pid, ctx.RequestAborted)
+                    : await LockAsync(db, owner.Value, playerId, ctx.RequestAborted);
                 // idempotency + giới hạn tốc độ trong một lệnh; đọc SAU khi giữ khóa để thấy request trước đã commit
-                var (previous, recent) = await RecentRequestsAsync(db, owner.Value, requestId, DateTime.UtcNow.AddSeconds(-1), ctx.RequestAborted);
+                if (mutation) seen = await RecentRequestsAsync(db, owner.Value, requestId, DateTime.UtcNow.AddSeconds(-1), ctx.RequestAborted);
+            }
+            clock.Mark("lock");   // gồm mở kết nối + BEGIN + chờ request khác cùng tài khoản (+ kiểm tra nhân vật, + idempotency với lệnh POST)
+            if (mutation) {
+                var (previous, recent) = seen;
                 if (previous is not null) {
                     if (previous.Fingerprint != fingerprint) { await Error(ctx, 409, "Mã yêu cầu đã dùng cho hành động khác."); return; }
                     ctx.Response.StatusCode = previous.Status; ctx.Response.ContentType = "application/json; charset=utf-8";
@@ -192,6 +202,53 @@ public sealed class OnlineBoundary(RequestDelegate next, SupabaseIdentity identi
             SELECT EXISTS (SELECT 1 FROM game."Players" p WHERE p."Id" = {id} AND p."OwnerId" = {owner}) AS "Value"
             FROM (SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))) AS l
             """).SingleAsync(ct);
+    }
+
+    /// <summary>
+    /// Lệnh POST có id nhân vật (12/2026): khóa + kiểm tra nhân vật và idempotency + giới hạn tốc độ trong MỘT lượt đi về
+    /// (NpgsqlBatch hai câu, thay vì LockAsync rồi RecentRequestsAsync). Không gộp thành một câu SQL: ở READ COMMITTED mỗi câu
+    /// chụp dữ liệu lúc bắt đầu, câu gộp sẽ chụp trước khi chờ khóa và không thấy request cùng mã vừa commit. Trong batch,
+    /// câu thứ hai chỉ chạy sau khi câu đầu đã giữ khóa nên có ảnh chụp mới.
+    /// Cần transaction đang mở trên kết nối Npgsql (OnlineBoundary). Không phải Npgsql (SQLite khi test) thì gọi hai hàm cũ.
+    /// </summary>
+    public static async Task<(bool Owns, OnlineRequest? Previous, int Recent)> LockAndRecentAsync(
+        GameDbContext db, Guid owner, Guid playerId, Guid requestId, DateTime since, CancellationToken ct)
+    {
+        if (db.Database.GetDbConnection() is not Npgsql.NpgsqlConnection conn || db.Database.CurrentTransaction is null) {
+            var owns = await LockAsync(db, owner, playerId, ct);
+            var (previous, recent) = await RecentRequestsAsync(db, owner, requestId, since, ct);
+            return (owns, previous, recent);
+        }
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        await using var batch = new Npgsql.NpgsqlBatch(conn, (Npgsql.NpgsqlTransaction)db.Database.CurrentTransaction.GetDbTransaction());
+        var lockCmd = new Npgsql.NpgsqlBatchCommand("""
+            SELECT EXISTS (SELECT 1 FROM game."Players" p WHERE p."Id" = $1 AND p."OwnerId" = $2)
+            FROM (SELECT pg_advisory_xact_lock(hashtextextended($3, 0))) AS l
+            """);
+        lockCmd.Parameters.Add(new() { Value = playerId }); lockCmd.Parameters.Add(new() { Value = owner }); lockCmd.Parameters.Add(new() { Value = owner.ToString() });
+        var recentCmd = new Npgsql.NpgsqlBatchCommand("""
+            SELECT r."RequestId", r."CreatedAt", r."Fingerprint", r."Status", CASE WHEN r."RequestId" = $2 THEN r."Response" ELSE '' END
+            FROM game."OnlineRequests" r
+            WHERE r."OwnerId" = $1 AND (r."RequestId" = $2 OR r."CreatedAt" > $3)
+            """);
+        recentCmd.Parameters.Add(new() { Value = owner }); recentCmd.Parameters.Add(new() { Value = requestId });
+        recentCmd.Parameters.Add(new() { Value = DateTime.SpecifyKind(since, DateTimeKind.Utc) });
+        batch.BatchCommands.Add(lockCmd); batch.BatchCommands.Add(recentCmd);
+        bool ownsPlayer;
+        OnlineRequest? prev = null;
+        var count = 0;
+        await using (var reader = await batch.ExecuteReaderAsync(ct)) {
+            await reader.ReadAsync(ct); ownsPlayer = reader.GetBoolean(0);
+            await reader.NextResultAsync(ct);
+            while (await reader.ReadAsync(ct)) {
+                var row = new OnlineRequest { OwnerId = owner, RequestId = reader.GetGuid(0), CreatedAt = reader.GetDateTime(1),
+                    Fingerprint = reader.GetString(2), Status = reader.GetInt32(3), Response = reader.GetString(4) };
+                if (row.RequestId == requestId) prev = row;
+                if (row.CreatedAt > since) count++;
+            }
+        }
+        if (db.Timing is { } t) { t.Commands++; t.CommandMs += System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds; }   // một lượt đi về
+        return (ownsPlayer, prev, count);
     }
 
     /// <summary>Một lệnh: yêu cầu cùng mã đã lưu (kèm phản hồi để trả lại) + số yêu cầu của tài khoản sau mốc since (giới hạn tốc độ).

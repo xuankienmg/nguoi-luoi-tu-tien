@@ -275,7 +275,7 @@ function renderAdmin(force){
       <small>1.000đ = 1 Cực Phẩm Linh Thạch. Code dùng một lần; gửi cho người donate nhập ở “Nhập code quà tặng”. Chỉ tài khoản admin online.</small>
       <div id="admDonateList" class="adm-donate-list">${admDonateHtml}</div></section>
     <section><h4>Tài nguyên & vật phẩm</h4>
-      <div class="adm-row"><button data-adm="stones" data-n="1000">+1.000 linh thạch</button><button data-adm="stones" data-n="100000">+100.000</button><button data-adm="stones" data-n="10000000">+10 triệu</button></div>
+      <div class="adm-row"><button data-adm="stones" data-n="1000">+1.000 linh thạch</button><button data-adm="stones" data-n="100000">+100.000</button><button data-adm="stones" data-n="10000000">+10 triệu</button><button data-adm="stones" data-n="100000000">+100 triệu</button></div>
       <div id="admCatalog">${admCatalogHtml()}</div></section>
     <section><h4>Tu vi & cảnh giới</h4>
       <div class="adm-row"><button data-adm="qi">Đầy tu vi</button><button data-adm="clearcd">Xóa điều tức / suy yếu</button><button data-adm="alchemymax">Luyện đan đầy cấp</button></div>
