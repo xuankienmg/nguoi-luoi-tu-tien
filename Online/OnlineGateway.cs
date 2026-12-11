@@ -75,6 +75,7 @@ public static class OnlineGateway
         // trạng thái nhân vật ~259 KB mỗi lần đồng bộ thay vì ~39 KB → phần lớn băng thông máy chủ online (11/2026)
         var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false,
             AutomaticDecompression = System.Net.DecompressionMethods.All }) { Timeout = TimeSpan.FromSeconds(60) };
+        app.UseVersionedIndex(app.Environment.WebRootFileProvider);
         app.UseDefaultFiles(); app.UseStaticFiles(StaticCache.Options());
         app.Run(async ctx => {
             if (!ctx.Request.Path.StartsWithSegments("/api")) { ctx.Response.StatusCode = 404; return; }

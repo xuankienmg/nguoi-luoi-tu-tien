@@ -119,7 +119,7 @@ public static class Program
         // Server online không có save local: không tạo thư mục (container chạy user không có quyền ghi).
         var dbFile = builder.Environment.IsDevelopment() ? "vandao_dev.db" : "vandao.db";
         builder.Services.AddDbContext<GameDbContext>(o => {
-            if (online.IsServer) o.UseNpgsql(builder.Configuration.GetConnectionString("Game"), OnlineSchema.Npgsql)
+            if (online.IsServer) o.UseNpgsql(OnlineSchema.WarmPool(builder.Configuration.GetConnectionString("Game")), OnlineSchema.Npgsql)
                 .AddInterceptors(new DbTimingCommandInterceptor(), new DbTimingConnectionInterceptor(), new DbTimingTransactionInterceptor());   // header Server-Timing
             else o.UseSqlite(builder.Configuration.GetConnectionString("Game") ?? $"Data Source={Path.Combine(AppPaths.DataDir, dbFile)}");
         });
@@ -195,6 +195,7 @@ public static class Program
             await next();
         });
 
+        app.UseVersionedIndex(app.Environment.WebRootFileProvider);   // js/css trong index.html có ?v=: Cloudflare cache 4 giờ không giữ bản cũ
         app.UseDefaultFiles();
         app.UseStaticFiles(StaticCache.Options());   // js/css/html luôn hỏi lại: cập nhật xong không chạy lẫn file cũ
         MapApi(app);

@@ -14,7 +14,6 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
     private readonly VersionService? _version = version;   // giờ máy chủ cho sự kiện
     public const int LogKeep = 100;
     public const int LogShow = 40;
-    private const string ActSavepoint = "vandao_act";
 
     // ================= Truy vấn =================
 
@@ -118,15 +117,17 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
 
     /// <summary>
     /// Nạp → hành động → lưu (Run / RunCraft / RunAsync, Lôi đài). Hành động lỗi giữa chừng có thể đã sửa cây trong RAM → bỏ khỏi cache.
-    /// Có cache nhân vật: lần lưu gặp xung đột (dòng Player bị ghi từ nơi khác, xmin đã đổi) thì quay về savepoint, nạp lại từ database
-    /// và chạy lại hành động đúng một lần.
+    /// Có cache nhân vật, không có transaction bao ngoài: lần lưu gặp xung đột (dòng Player bị ghi từ nơi khác) thì nạp lại và chạy lại đúng một lần.
+    /// Trong transaction online (OnlineBoundary): không tạo savepoint nữa (12/2026, bớt một lượt đi về Supabase mỗi request).
+    /// Xung đột chỉ xảy ra khi nơi khác ghi vào dòng Player (deploy rolling, sửa tay DB; mọi request của tài khoản đã xếp hàng
+    /// qua khóa advisory) → ném ra, OnlineBoundary rollback cả transaction, bỏ cây khỏi cache và trả 503; client tự gửi lại
+    /// cùng Idempotency-Key, lần sau đọc lại database.
     /// </summary>
     public async Task<(Player Player, T Result)> ActAsync<T>(Guid id, Func<Player, Task<T>> action)
     {
+        var retry = playerCache is not null && db.Database.CurrentTransaction is null;
         for (var attempt = 0; ; attempt++)
         {
-            var tx = playerCache is null ? null : db.Database.CurrentTransaction;
-            if (tx is not null) await tx.CreateSavepointAsync(ActSavepoint);
             try
             {
                 var p = await LoadAsync(id);
@@ -134,9 +135,8 @@ public partial class GameService(GameDbContext db, LeaderboardService? lb = null
                 await SaveAsync(p);
                 return (p, result);
             }
-            catch (DbUpdateConcurrencyException) when (attempt == 0 && playerCache is not null)
+            catch (DbUpdateConcurrencyException) when (attempt == 0 && retry)
             {
-                if (tx is not null) await tx.RollbackToSavepointAsync(ActSavepoint);
                 db.ChangeTracker.Clear();
                 Forget(id);
             }
