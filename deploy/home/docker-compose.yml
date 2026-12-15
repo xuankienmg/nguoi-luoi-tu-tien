@@ -12,8 +12,8 @@ services:
     environment:
       PORT: "8080"
       # ảnh online không có appsettings.json → mặc định Information, in mọi request + SQL (~43 MB/ngày)
-      Logging__LogLevel__Microsoft.AspNetCore: "Warning"
-      Logging__LogLevel__Microsoft.EntityFrameworkCore: "Warning"
+      # khóa có dấu chấm (Microsoft.AspNetCore) không ăn trong container: dùng Microsoft (gồm AspNetCore, EF Core)
+      Logging__LogLevel__Microsoft: "Warning"
     ports:
       - "127.0.0.1:18080:8080"          # chỉ để kiểm tra /healthz trên máy; 18080 tránh đụng cổng dev 5080
     volumes:
